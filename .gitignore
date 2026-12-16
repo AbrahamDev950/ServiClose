@@ -1,0 +1,81 @@
+# ==========================================
+# 1. Backend: .NET / C#
+# ==========================================
+Backend/**/bin/
+Backend/**/obj/
+Backend/**/out/
+Backend/**/publish/
+
+# Archivos de usuario, soluciones locales y editores .NET
+Backend/**/*.user
+Backend/**/*.suo
+Backend/**/*.userosscache
+Backend/**/*.sln.docstates
+Backend/**/.vs/
+Backend/**/.vscode/
+Backend/**/.idea/
+Backend/**/*.DotSettings.user
+
+# Resultados de pruebas y cobertura (.NET)
+Backend/**/TestResults/
+Backend/**/coverage/
+Backend/**/coverage.*.xml
+Backend/**/coverage.*.json
+
+# Bases de datos locales / archivos SQLite 
+Backend/**/*.db
+Backend/**/*.db-shm
+Backend/**/*.db-wal
+Backend/**/*.sqlite
+Backend/**/*.sqlite3
+
+# ==========================================
+# 2. Frontend: React / Vite / Node
+# ==========================================
+Frontend/node_modules/
+Frontend/dist/
+Frontend/dist-ssr/
+Frontend/build/
+
+# Logs de gestores de paquetes
+Frontend/npm-debug.log*
+Frontend/yarn-debug.log*
+Frontend/yarn-error.log*
+Frontend/pnpm-debug.log*
+Frontend/lerna-debug.log*
+
+# Archivos locales de entorno en Vite
+Frontend/.env
+Frontend/.env.local
+Frontend/.env.*.local
+!Frontend/.env.example
+
+# Cachés de herramientas y pruebas en Frontend
+Frontend/.eslintcache
+Frontend/coverage/
+Frontend/*.local
+
+# ==========================================
+# 3. Entornos globales, secretos y sistema
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editores / IDEs en la raíz
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo

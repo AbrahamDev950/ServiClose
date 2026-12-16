@@ -41,7 +41,7 @@ public class ApplicationDbContext : DbContext
             .HasForeignKey(nc => nc.CategoriaId);
         
         
-        // Restricciones de longitud de cadena para las propiedades de las entidades
+        // Restricciones y configuraciones adicionales para las entidades Negocio y Categoria
         modelBuilder.Entity<Negocio>(entity =>
         {
             entity.Property(n => n.Nombre)

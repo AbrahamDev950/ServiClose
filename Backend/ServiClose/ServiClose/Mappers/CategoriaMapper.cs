@@ -20,9 +20,8 @@ public partial class CategoriaMapper
     public partial Categoria ToEntity(CreacionCategoriaDto source);
     
 
-    // // Actualizar una entidad ya existente (rastreada por EF)
-    // [MapperIgnoreTarget(nameof(Categoria.Id))]
-    // [MapperIgnoreTarget(nameof(Categoria.NegocioCategorias))]
-    //
-    // public partial void UpdateEntity(CategoriaDto source, Categoria target);
+    // Actualizar una entidad ya existente (rastreada por EF)
+    [MapperIgnoreTarget(nameof(Categoria.Id))]
+    [MapperIgnoreTarget(nameof(Categoria.NegocioCategorias))]
+    public partial void UpdateEntity(ActualizarCategoriaDto source, Categoria target);
 }

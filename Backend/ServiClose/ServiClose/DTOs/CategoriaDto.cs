@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ServiClose.DTOs;
 
+/// <summary>
+/// Representa un DTO para "Categoría" de negocio.
+/// </summary>
 public class CategoriaDto
 {
     public int Id { get; set; }

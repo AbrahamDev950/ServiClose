@@ -11,6 +11,6 @@ public interface ICategoriaService
     Task<IEnumerable<CategoriaDto>> ObtenerTodas();
     // Task<CategoriaDTO?> ObtenerPorIdAsync(int id);
     Task<CategoriaDto> CrearCategoria(CreacionCategoriaDto requestCreacionDto);
-    // Task<bool> ActualizarAsync(int id, CategoriaDTO dto);
+    Task<CategoriaDto> ActualizarCategoria(int id, ActualizarCategoriaDto requestActualizarDto);
     // Task<bool> EliminarAsync(int id);
 }

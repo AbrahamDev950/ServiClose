@@ -47,10 +47,13 @@ public class CategoriaServicio : ICategoriaService
     /// <exception cref="InvalidOperationException"></exception>
     public async Task<CategoriaDto> CrearCategoria(CreacionCategoriaDto requestCreacionDto)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(requestCreacionDto.Nombre);
-        ArgumentException.ThrowIfNullOrWhiteSpace(requestCreacionDto.Descripcion);
-        var nombre = NormalizarTexto(requestCreacionDto.Nombre);
-        var descripcion = NormalizarTexto(requestCreacionDto.Descripcion);
+        if (string.IsNullOrWhiteSpace(requestCreacionDto.Nombre))
+            throw new ArgumentException("El nombre es obligatorio.");
+
+        if (string.IsNullOrWhiteSpace(requestCreacionDto.Descripcion))
+            throw new ArgumentException("La descripción es obligatoria.");        
+        var nombre = requestCreacionDto.Nombre;
+        var descripcion = requestCreacionDto.Descripcion;
 
         var existeNombre = await _context.Categorias
             .AnyAsync(c => c.Nombre.ToLower() == nombre.ToLower());
@@ -67,18 +70,51 @@ public class CategoriaServicio : ICategoriaService
 
         return _categoriaMapper.ToDto(entidad);
     }
-    
-    /// <summary>
-    /// Normaliza el texto eliminando espacios en blanco al inicio y al final,
-    /// y reemplazando múltiples espacios internos por un solo espacio.
-    /// </summary>
-    /// <param name="texto"></param>
-    /// <returns></returns>
-    private static string NormalizarTexto(string? texto)
-    {
-        if (string.IsNullOrWhiteSpace(texto))
-            return string.Empty;
 
-        return Regex.Replace(texto.Trim(), @"\s+", " ");
+    /// <summary>
+    /// Actualiza una categoría de negocio existente en la base de datos.
+    /// </summary>
+    /// <param name="id"></param>
+    /// <param name="requestActualizarDto"></param>
+    /// <returns></returns>
+    /// <exception cref="ArgumentException"></exception>
+    /// <exception cref="InvalidOperationException"></exception>
+    public async Task<CategoriaDto> ActualizarCategoria(int id, ActualizarCategoriaDto requestActualizarDto)
+    {
+        if (string.IsNullOrWhiteSpace(requestActualizarDto.Nombre))
+        {
+            throw new ArgumentException("El nombre es obligatorio.");
+        }
+
+        if (string.IsNullOrWhiteSpace(requestActualizarDto.Descripcion))
+        {
+            throw new ArgumentException("La descripción es obligatoria.");
+        }
+
+        var nombre = requestActualizarDto.Nombre;
+        
+        var descripcion = requestActualizarDto.Descripcion;
+
+        var categoria = await _context.Categorias.FindAsync(id);
+        if (categoria == null)
+            throw new NotFoundException($"No se encontró la categoría con Id {id}.");
+
+        if (await _context.Categorias.AnyAsync(c => c.Id != id && c.Nombre.ToLower() == nombre.ToLower()))
+            throw new InvalidOperationException($"Ya existe una categoría con el nombre '{nombre}'.");
+
+        _categoriaMapper.UpdateEntity(requestActualizarDto, categoria);
+        categoria.Nombre = nombre;
+        categoria.Descripcion = descripcion;
+
+        await _context.SaveChangesAsync();
+
+        return _categoriaMapper.ToDto(categoria);
+    }
+    /// <summary>
+    /// Excepción personalizada para indicar que una categoría no fue encontrada en la base de datos.
+    /// </summary>
+    public class NotFoundException : Exception
+    {
+        public NotFoundException(string mensaje) : base(mensaje) { }
     }
 }

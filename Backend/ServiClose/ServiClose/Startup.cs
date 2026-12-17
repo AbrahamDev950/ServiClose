@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Data;
+using ServiClose.Mappers;
+using ServiClose.Services;
+using ServiClose.Servicios;
 
 namespace ServiClose;
 
@@ -14,7 +17,8 @@ public class Startup
 
     public void ConfigureServices(IServiceCollection services)
     {
-        // Add services to the container.
+        services.AddSingleton<CategoriaMapper>();
+        services.AddScoped<ICategoriaService, CategoriaServicio>();
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(
                 Configuration.GetConnectionString("DefaultConnection")));

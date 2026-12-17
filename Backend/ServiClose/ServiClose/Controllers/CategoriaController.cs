@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Data;
-using ServiClose.Entidades;
+using ServiClose.DTOs;
+using ServiClose.Mappers;
+using ServiClose.Services;
 
 namespace ServiClose.Controllers;
 
@@ -10,13 +12,17 @@ namespace ServiClose.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class CategoriaController : Controller
+public class CategoriaController : ControllerBase
 {
-    private readonly ApplicationDbContext _context;
+    private readonly ICategoriaService _categoriaService;
 
-    public CategoriaController(ApplicationDbContext context)
+    /// <summary>
+    /// Inicializa una nueva instancia del controlador CategoriaController con el servicio de categorías proporcionado.
+    /// </summary>
+    /// <param name="categoriaService"></param>
+    public CategoriaController(ICategoriaService categoriaService)
     {
-        _context = context;
+        _categoriaService = categoriaService;
     }
 
     /// <summary>
@@ -25,21 +31,32 @@ public class CategoriaController : Controller
     /// <returns>Una lista de todas las categorías de negocios.</returns>
     /// <response code="200">Devuelve la lista de categorías de negocios.</response>
     [HttpGet]
-    public async Task<ActionResult<Categoria>> GetCategoria()
+    public async Task<ActionResult<List<CategoriaDto>>> ObtenerTodas()
     {
-        var categorias = await _context.Categorias.ToListAsync();
+        var categorias = await _categoriaService.ObtenerTodas();
         return Ok(categorias);
     }
+
     /// <summary>
     /// Crea una nueva categoría de negocio.
     /// </summary>
     /// <param name="categoria"></param>
     /// <response code="201">Devuelve la categoría de negocio recién creada.</response>
     [HttpPost]
-    public async Task<ActionResult<Categoria>> PostCategoria(Categoria categoria)
+    public async Task<ActionResult<CategoriaDto>> CrearCategoria(CreacionCategoriaDto categoria)
     {
-        _context.Categorias.Add(categoria);
-        await _context.SaveChangesAsync();
-        return CreatedAtAction(nameof(GetCategoria), new { id = categoria.Id }, categoria);
+        try
+        {
+            var nuevaCategoria = await _categoriaService.CrearCategoria(categoria);
+            return CreatedAtAction(nameof(ObtenerTodas), new { id = nuevaCategoria.Id }, nuevaCategoria);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { mensaje = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new { mensaje = ex.Message });
+        }
     }
 }

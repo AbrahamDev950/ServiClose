@@ -12,7 +12,8 @@ public class Categoria
     public string Nombre { get; set; } = null!;
     
     public string? Descripcion { get; set; }
-
+    
+    // Representa si la categoría está activa o no. Por defecto, se establece en true.
     [Required] public bool Activo { get; set; } = true;
     
     /// <summary>

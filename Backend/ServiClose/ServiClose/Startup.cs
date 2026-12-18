@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Data;
+using ServiClose.Mappers;
+using ServiClose.Middleware;
+using ServiClose.Services;
 
 namespace ServiClose;
 
@@ -14,7 +17,10 @@ public class Startup
 
     public void ConfigureServices(IServiceCollection services)
     {
-        // Add services to the container.
+        services.AddExceptionHandler<GlobalExceptionHandler>();
+        services.AddProblemDetails();
+        services.AddSingleton<CategoriaMapper>();
+        services.AddScoped<ICategoriaService, CategoriaServicio>();
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(
                 Configuration.GetConnectionString("DefaultConnection")));
@@ -37,5 +43,6 @@ public class Startup
         {
             endpoints.MapControllers();
         });
+        app.UseExceptionHandler();
     }
 }

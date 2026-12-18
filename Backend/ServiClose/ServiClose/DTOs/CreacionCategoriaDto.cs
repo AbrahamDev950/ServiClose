@@ -10,7 +10,7 @@ namespace ServiClose.DTOs;
 public class CreacionCategoriaDto
 {
     [Required(ErrorMessage = "El nombre es obligatorio.")]
-    [LongitudNormalizada(3, 50, ErrorMessage = "La descripción debe tener entre 3 y 50 caracteres.")]
+    [LongitudNormalizada(3, 50, ErrorMessage = "El nombre debe tener entre 3 y 50 caracteres.")]
     [RegularExpression(@"^\S+(?: \S+)*$",
         ErrorMessage = "El nombre no puede tener espacios al inicio, al final ni espacios consecutivos.")]
     public string Nombre  { get; set; } = null!;
@@ -18,6 +18,6 @@ public class CreacionCategoriaDto
     [Required(ErrorMessage = "La descripción es obligatoria.")]
     [LongitudNormalizada(10, 300, ErrorMessage = "La descripción debe tener entre 10 y 300 caracteres.")]
     [RegularExpression(@"^\S+(?: \S+)*$",
-        ErrorMessage = "El nombre no puede tener espacios al inicio, al final ni espacios consecutivos.")]
+        ErrorMessage = "La descripción no puede tener espacios al inicio, al final ni espacios consecutivos.")]
     public string? Descripcion { get; set; }
 }

@@ -17,7 +17,7 @@ public class ActualizarCategoriaDto
 
     [Required(ErrorMessage = "La descripción es obligatoria.")]
     [RegularExpression(@"^\S+(?: \S+)*$",
-        ErrorMessage = "El nombre no puede tener espacios al inicio, al final ni espacios consecutivos.")]
+        ErrorMessage = "La descripción no puede tener espacios al inicio, al final ni espacios consecutivos.")]
     [LongitudNormalizada(10, 300, ErrorMessage = "La descripción debe tener entre 10 y 300 caracteres.")]
     public string? Descripcion { get; set; }
 

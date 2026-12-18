@@ -1,10 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ServiClose.Data;
 using ServiClose.DTOs;
-using ServiClose.Mappers;
 using ServiClose.Services;
-using ServiClose.Servicios;
 
 namespace ServiClose.Controllers;
 
@@ -17,10 +13,6 @@ public class CategoriaController : ControllerBase
 {
     private readonly ICategoriaService _categoriaService;
 
-    /// <summary>
-    /// Inicializa una nueva instancia del controlador CategoriaController con el servicio de categorías proporcionado.
-    /// </summary>
-    /// <param name="categoriaService"></param>
     public CategoriaController(ICategoriaService categoriaService)
     {
         _categoriaService = categoriaService;
@@ -29,66 +21,81 @@ public class CategoriaController : ControllerBase
     /// <summary>
     /// Obtiene todas las categorías de negocios.
     /// </summary>
-    /// <returns>Una lista de todas las categorías de negocios.</returns>
     /// <response code="200">Devuelve la lista de categorías de negocios.</response>
     [HttpGet]
-    public async Task<ActionResult<List<CategoriaDto>>> ObtenerTodas()
+    public async Task<ActionResult<IEnumerable<CategoriaDto>>> ObtenerTodas()
     {
         var categorias = await _categoriaService.ObtenerTodas();
         return Ok(categorias);
     }
 
     /// <summary>
+    /// Obtiene una categoría de negocio por su Id.
+    /// </summary>
+    /// <response code="200">Devuelve la categoría solicitada.</response>
+    /// <response code="404">Devuelve un error si la categoría no se encuentra.</response>
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<CategoriaDto>> ObtenerCategoriaPorId(int id)
+    {
+        var categoria = await _categoriaService.ObtenerCategoriaPorId(id);
+        return categoria is null
+            ? NotFound(new { mensaje = $"No se encontró la categoría con Id {id}." })
+            : Ok(categoria);
+    }
+
+    /// <summary>
     /// Crea una nueva categoría de negocio.
     /// </summary>
-    /// <param name="categoria"></param>
     /// <response code="201">Devuelve la categoría de negocio recién creada.</response>
+    /// <response code="400">Devuelve un error si los datos son inválidos.</response>
+    /// <response code="409">Devuelve un error si ya existe una categoría con el mismo nombre.</response>
     [HttpPost]
     public async Task<ActionResult<CategoriaDto>> CrearCategoria(CreacionCategoriaDto categoria)
     {
-        try
-        {
-            var nuevaCategoria = await _categoriaService.CrearCategoria(categoria);
-            return CreatedAtAction(nameof(ObtenerTodas), new { id = nuevaCategoria.Id }, nuevaCategoria);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { mensaje = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { mensaje = ex.Message });
-        }
+        var nuevaCategoria = await _categoriaService.CrearCategoria(categoria);
+        return CreatedAtAction(
+            nameof(ObtenerCategoriaPorId),
+            new { id = nuevaCategoria.Id },
+            nuevaCategoria);
     }
+
     /// <summary>
-    /// Actualiza una categoria en base a su id.
+    /// Actualiza una categoría en base a su id.
     /// </summary>
-    /// <param name="id"></param>
-    /// <param name="categoria"></param>
     /// <response code="200">Devuelve la categoría de negocio recién actualizada.</response>
     /// <response code="404">Devuelve un error si la categoría no se encuentra.</response>
     /// <response code="400">Devuelve un error si los datos de la categoría son inválidos.</response>
     /// <response code="409">Devuelve un error si ya existe una categoría con el mismo nombre.</response>
-
-    [HttpPut("{id}")]
+    [HttpPut("{id:int}")]
     public async Task<ActionResult<CategoriaDto>> ActualizarCategoria(int id, ActualizarCategoriaDto categoria)
     {
-        try
-        {
-            var categoriaActualizada = await _categoriaService.ActualizarCategoria(id, categoria);
-            return Ok(categoriaActualizada);
-        }
-        catch (CategoriaServicio.NotFoundException ex)
-        {
-            return NotFound(new { mensaje = ex.Message });
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { mensaje = ex.Message });
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new { mensaje = ex.Message });
-        }
+        var categoriaActualizada = await _categoriaService.ActualizarCategoria(id, categoria);
+        return Ok(categoriaActualizada);
+    }
+
+    /// <summary>
+    /// Actualiza parcialmente una categoría de negocio.
+    /// </summary>
+    /// <response code="200">Devuelve la categoría actualizada.</response>
+    /// <response code="404">Devuelve un error si la categoría no se encuentra.</response>
+    /// <response code="400">Devuelve un error si los datos son inválidos.</response>
+    /// <response code="409">Devuelve un error si ya existe una categoría con el mismo nombre.</response>
+    [HttpPatch("{id:int}")]
+    public async Task<ActionResult<CategoriaDto>> ActualizarParcialmenteCategoria(int id, PatchCategoriaDto categoria)
+    {
+        var categoriaActualizada = await _categoriaService.ParchearCategoria(id, categoria);
+        return Ok(categoriaActualizada);
+    }
+
+    /// <summary>
+    /// Elimina una categoría de negocio.
+    /// </summary>
+    /// <response code="204">La categoría se eliminó correctamente.</response>
+    /// <response code="404">Devuelve un error si la categoría no se encuentra.</response>
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> EliminarCategoria(int id)
+    {
+        await _categoriaService.EliminarCategoria(id);
+        return NoContent();
     }
 }

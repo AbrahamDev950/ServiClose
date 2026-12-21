@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Data;
 using ServiClose.Mappers;
@@ -17,10 +18,16 @@ public class Startup
 
     public void ConfigureServices(IServiceCollection services)
     {
+        services.AddControllers()
+            .AddJsonOptions(options =>
+                options.JsonSerializerOptions.UnmappedMemberHandling =
+                    JsonUnmappedMemberHandling.Disallow);
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
         services.AddSingleton<CategoriaMapper>();
-        services.AddScoped<ICategoriaService, CategoriaServicio>();
+        services.AddSingleton<NegocioMapper>();
+        services.AddScoped<ICategoriaServicio, CategoriaServicio>();
+        services.AddScoped<INegocioServicio, NegocioServicio>();
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(
                 Configuration.GetConnectionString("DefaultConnection")));
@@ -30,11 +37,13 @@ public class Startup
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
+        
         // Configure the HTTP request pipeline.
         if (env.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
         }
+        app.UseExceptionHandler();
 
         app.UseHttpsRedirection();
         app.UseRouting();
@@ -43,6 +52,5 @@ public class Startup
         {
             endpoints.MapControllers();
         });
-        app.UseExceptionHandler();
     }
 }

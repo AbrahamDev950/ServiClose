@@ -6,7 +6,7 @@ namespace ServiClose.Services;
 /// Interfaz para el servicio de categorías, proporciona
 /// métodos para manejar operaciones relacionadas con la entidad Categoria.
 /// </summary>
-public interface ICategoriaService
+public interface ICategoriaServicio
 {
     Task<IEnumerable<CategoriaDto>> ObtenerTodas();
     Task<CategoriaDto> ObtenerCategoriaPorId(int id);

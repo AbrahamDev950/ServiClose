@@ -21,7 +21,7 @@ public class GlobalExceptionHandler : IExceptionHandler
         {
             NotFoundException        => (StatusCodes.Status404NotFound, "Recurso no encontrado"),
             ArgumentException        => (StatusCodes.Status400BadRequest, "Solicitud inválida"),
-            InvalidOperationException => (StatusCodes.Status409Conflict, "Conflicto"),
+            ConflictException        => (StatusCodes.Status409Conflict, "Conflicto"),
             _                        => (StatusCodes.Status500InternalServerError, "Error interno")
         };
 

@@ -10,7 +10,7 @@ namespace ServiClose.Services;
 /// Implementación del servicio de categorías, proporciona
 /// métodos para manejar operaciones relacionadas con la entidad Categoria.
 /// </summary>
-public class CategoriaServicio : ICategoriaService
+public class CategoriaServicio : ICategoriaServicio
 {
     private readonly ApplicationDbContext _context;
     private readonly CategoriaMapper _categoriaMapper;

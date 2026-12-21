@@ -67,6 +67,8 @@ public class ApplicationDbContext : DbContext
                 .HasMaxLength(500);
             
             entity.HasIndex(n => n.Nombre).IsUnique();
+            entity.HasIndex(n => n.Email).IsUnique();
+            entity.HasIndex(n => n.Telefono).IsUnique();
         });
 
         modelBuilder.Entity<Categoria>(entity =>

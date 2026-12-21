@@ -11,9 +11,9 @@ namespace ServiClose.Controllers;
 [Route("api/[controller]")]
 public class CategoriaController : ControllerBase
 {
-    private readonly ICategoriaService _categoriaService;
+    private readonly ICategoriaServicio _categoriaService;
 
-    public CategoriaController(ICategoriaService categoriaService)
+    public CategoriaController(ICategoriaServicio categoriaService)
     {
         _categoriaService = categoriaService;
     }

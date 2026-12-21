@@ -97,7 +97,13 @@ namespace ServiClose.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Email")
+                        .IsUnique();
+
                     b.HasIndex("Nombre")
+                        .IsUnique();
+
+                    b.HasIndex("Telefono")
                         .IsUnique();
 
                     b.ToTable("Negocios");

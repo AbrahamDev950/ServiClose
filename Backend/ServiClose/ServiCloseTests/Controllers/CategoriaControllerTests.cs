@@ -14,7 +14,7 @@ namespace ServiCloseTests.Controllers;
 [TestClass]
 public class CategoriaControllerTests
 {
-    private Mock<ICategoriaService> _servicioMock = null!;
+    private Mock<ICategoriaServicio> _servicioMock = null!;
     private CategoriaController _controller = null!;
 
     /// <summary>
@@ -23,7 +23,7 @@ public class CategoriaControllerTests
     [TestInitialize]
     public void Inicializar()
     {
-        _servicioMock = new Mock<ICategoriaService>();
+        _servicioMock = new Mock<ICategoriaServicio>();
         _controller = new CategoriaController(_servicioMock.Object);
     }
 

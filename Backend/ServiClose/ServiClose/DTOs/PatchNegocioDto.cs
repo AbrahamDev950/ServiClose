@@ -22,5 +22,5 @@ public class PatchNegocioDto
   
     public string? Website { get; set; }
  
-    public string? CoverImagenUrl { get; set; }
+    public IFormFile? CoverImagenUrl { get; set; }
 }

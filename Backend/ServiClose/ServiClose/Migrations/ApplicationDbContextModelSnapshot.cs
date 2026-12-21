@@ -61,6 +61,9 @@ namespace ServiClose.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("bit");
 
+                    b.Property<string>("CoverImagenKey")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CoverImagenUrl")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");

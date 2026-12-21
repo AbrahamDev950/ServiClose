@@ -23,11 +23,13 @@ public class Negocio
     // Representa la URL de la imagen de portada del negocio. Puede ser nula si no se ha proporcionado ninguna imagen.
     public string? CoverImagenUrl { get; set; }
 
+    public string? CoverImagenKey { get; set; }
     [Required] public bool Activo { get; set; } = true;
     
     [Required]
     public DateTimeOffset FechaCreacion { get; set; }
     
+
    
     // Representa la fecha y hora de la última actualización del negocio.
     // Puede ser nula si el negocio nunca ha sido actualizado desde su creación.

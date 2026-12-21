@@ -1,11 +1,12 @@
 using System.Text.RegularExpressions;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Data;
 using ServiClose.DTOs;
 using ServiClose.Entidades;
 using ServiClose.Excepciones;
 using ServiClose.Mappers;
+using ServiClose.Servicios.Almacenamiento;
+using ServiClose.Validaciones;
 
 namespace ServiClose.Services;
 
@@ -15,13 +16,23 @@ namespace ServiClose.Services;
 /// </summary>
 public class NegocioServicio : INegocioServicio
 {
+    private readonly IImageStorageService _imageStorageService;
+    private readonly ImageValidator _imageValidator;
     private readonly ApplicationDbContext _context;
     private readonly NegocioMapper _negocioMapper;
+    private readonly ILogger<NegocioServicio> _logger;
 
-    public NegocioServicio(ApplicationDbContext context, NegocioMapper negocioMapper)
+    public NegocioServicio(
+        ApplicationDbContext context,
+        NegocioMapper negocioMapper,
+        IImageStorageService imageStorageService,
+        ImageValidator imageValidator, ILogger<NegocioServicio> logger)
     {
         _context = context;
         _negocioMapper = negocioMapper;
+        _imageStorageService = imageStorageService;
+        _imageValidator = imageValidator;
+        _logger = logger;
     }
 
     /// <summary>
@@ -56,13 +67,15 @@ public class NegocioServicio : INegocioServicio
         await ValidarEmailUnico(requestCreacionDto.Email.Trim());
         await ValidarTelefonoUnico(requestCreacionDto.Telefono.Trim());
 
-        var nuevoNegocio = _negocioMapper.ToEntity(requestCreacionDto);
-        RecortarCampos(nuevoNegocio);
-        nuevoNegocio.FechaCreacion = DateTime.UtcNow;
+        var negocio = _negocioMapper.ToEntity(requestCreacionDto);
+        RecortarCampos(negocio);
+        negocio.FechaCreacion = DateTime.UtcNow;
 
-        _context.Negocios.Add(nuevoNegocio);
-        await _context.SaveChangesAsync();
-        return _negocioMapper.ToDto(nuevoNegocio);
+        await AsignarCover(negocio, requestCreacionDto.CoverImagenUrl);
+        _context.Negocios.Add(negocio);
+        await GuardarConCover(negocio, claveAnterior: null);
+
+        return _negocioMapper.ToDto(negocio);
     }
 
     /// <summary>
@@ -82,6 +95,27 @@ public class NegocioServicio : INegocioServicio
         _negocioMapper.UpdateEntity(requestActualizarDto, negocio);
         RecortarCampos(negocio);
         negocio.FechaActualizacion = DateTime.UtcNow;
+        
+        if (requestActualizarDto.CoverImagenUrl is not null)
+        {
+            var validacion = await _imageValidator.ValidateAsync(
+                requestActualizarDto.CoverImagenUrl);
+
+            if (!validacion.IsValid)
+                throw new ArgumentException(validacion.Error);
+
+            var imagen = requestActualizarDto.CoverImagenUrl;
+
+            await using var stream = imagen.OpenReadStream();
+
+            var resultado = await _imageStorageService.UploadAsync(
+                stream,
+                $"cover{validacion.Extension}",
+                validacion.ContentType!);
+
+            negocio.CoverImagenUrl = resultado.Url;
+            negocio.CoverImagenKey = resultado.Key;
+        }
 
         await _context.SaveChangesAsync();
         return _negocioMapper.ToDto(negocio);
@@ -106,24 +140,29 @@ public class NegocioServicio : INegocioServicio
         if (requestPatchDto.Telefono is not null)
             await ValidarTelefonoUnico(requestPatchDto.Telefono.Trim(), id);
 
+        var claveAnterior = negocio.CoverImagenKey;
+
         _negocioMapper.UpdateEntity(requestPatchDto, negocio);
         RecortarCampos(negocio);
         negocio.FechaActualizacion = DateTime.UtcNow;
 
-        await _context.SaveChangesAsync();
+        await AsignarCover(negocio, requestPatchDto.CoverImagenUrl);
+        await GuardarConCover(negocio, claveAnterior);
+
         return _negocioMapper.ToDto(negocio);
     }
-
 
     /// <summary>
     /// Elimina un negocio existente de la base de datos por su Id.
     /// </summary>
     /// <param name="id"></param>
+    
     public async Task EliminarNegocio(int id)
     {
-        var validarNegocioExistente = await ObtenerOLanzar(id);
-        _context.Negocios.Remove(validarNegocioExistente);
+        var negocio = await ObtenerOLanzar(id);
+        _context.Negocios.Remove(negocio);
         await _context.SaveChangesAsync();
+        await BorrarImagen(negocio.CoverImagenKey);
     }
     
     /// <summary>
@@ -194,5 +233,69 @@ public class NegocioServicio : INegocioServicio
         negocio.Nombre = negocio.Nombre.Trim();
         negocio.Email = negocio.Email.Trim();
         negocio.Telefono = negocio.Telefono.Trim();
+    }
+
+// ----- Imágenes -----
+
+    /// <summary>
+    /// Asigna la imagen de portada al negocio.
+    /// </summary>
+    /// <param name="negocio"></param>
+    /// <param name="imagen"></param>
+    /// <returns></returns>
+    private async Task AsignarCover(Negocio negocio, IFormFile? imagen)
+    {
+        if (imagen is null)
+            return;
+
+        var validacion = await _imageValidator.ValidateAsync(imagen);
+
+        if (!validacion.IsValid)
+            throw new ArgumentException(validacion.Error);
+
+        await using var stream = imagen.OpenReadStream();
+
+        var resultado = await _imageStorageService.UploadAsync(
+            stream,
+            $"cover{validacion.Extension}",
+            validacion.ContentType!);
+
+        negocio.CoverImagenUrl = resultado.Url;
+        negocio.CoverImagenKey = resultado.Key;
+    }
+    
+    private async Task GuardarConCover(Negocio negocio, string? claveAnterior)
+    {
+        var claveNueva = negocio.CoverImagenKey;
+        var cambioCover = claveNueva != claveAnterior;
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch
+        {
+            if (cambioCover)
+                await BorrarImagen(claveNueva);
+            throw;
+        }
+
+        if (cambioCover)
+            await BorrarImagen(claveAnterior);
+    }
+
+    private async Task BorrarImagen(string? key)
+    {
+        if (string.IsNullOrEmpty(key))
+            return;
+
+        try
+        {
+            await _imageStorageService.DeleteAsync(key);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "No se pudo borrar la imagen {Key}", key);
+        }
     }
 }

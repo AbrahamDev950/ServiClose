@@ -47,7 +47,7 @@ public class NegocioController : ControllerBase
     /// <param name="requestCreacionDto"></param>
     /// <returns></returns>
     [HttpPost]
-    public async Task<ActionResult<NegocioDto>> CrearNegocio(CreacionNegocioDto requestCreacionDto)
+    public async Task<ActionResult<NegocioDto>> CrearNegocio([FromForm] CreacionNegocioDto requestCreacionDto)
     {
         var nuevoNegocio = await _negocioServicio.CrearNegocio(requestCreacionDto);
         return CreatedAtAction(nameof(ObtenerNegocioPorId), new { id = nuevoNegocio.Id }, nuevoNegocio);
@@ -60,7 +60,7 @@ public class NegocioController : ControllerBase
     /// <param name="requestActualizarDto"></param>
     /// <returns></returns>
     [HttpPut("{id}")]
-    public async Task<ActionResult<NegocioDto>> ActualizarNegocio(int id, ActualizarNegocioDto requestActualizarDto)
+    public async Task<ActionResult<NegocioDto>> ActualizarNegocio(int id, [FromForm] ActualizarNegocioDto requestActualizarDto)
     {
         var negocioActualizado = await _negocioServicio.ActualizarNegocio(id, requestActualizarDto);
         return Ok(negocioActualizado);
@@ -73,7 +73,7 @@ public class NegocioController : ControllerBase
     /// <param name="requestPatchDto"></param>
     /// <returns></returns>
     [HttpPatch("{id}")]
-    public async Task<ActionResult<NegocioDto>> ParchearNegocio(int id, PatchNegocioDto requestPatchDto)
+    public async Task<ActionResult<NegocioDto>> ParchearNegocio(int id, [FromForm] PatchNegocioDto requestPatchDto)
     {
         var negocioParcheado = await _negocioServicio.ParchearNegocio(id, requestPatchDto);
         return Ok(negocioParcheado);

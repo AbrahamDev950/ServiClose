@@ -25,8 +25,8 @@ public class CreacionNegocioDto
         ErrorMessage = "El número de teléfono no es válido.")]
     public string Telefono { get; set; } = null!;
   
+    public IFormFile? CoverImagenUrl { get; set; }
+    public string? CoverImagenKey { get; set; }
     public string? Website { get; set; }
- 
-    public string? CoverImagenUrl { get; set; } 
     
 }

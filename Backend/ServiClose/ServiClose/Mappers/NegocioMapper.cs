@@ -17,6 +17,7 @@ public partial class NegocioMapper
     public partial List<NegocioDto> ToDto(List<Negocio> source);
 
     // DTO de creación -> Entidad
+    [MapperIgnoreSource(nameof(CreacionNegocioDto.CoverImagenUrl))]
     [MapperIgnoreTarget(nameof(Negocio.Id))]
     [MapperIgnoreTarget(nameof(Negocio.NegocioCategorias))]
     [MapperIgnoreTarget(nameof(Negocio.Activo))]

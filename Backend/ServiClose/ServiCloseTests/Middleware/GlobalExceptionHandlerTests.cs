@@ -111,12 +111,12 @@ public class GlobalExceptionHandlerTests
             json.RootElement.GetProperty("detail").GetString());
     }
 
-    // ---------- InvalidOperationException ----------
+    // ---------- ConflictException ----------
 
     [TestMethod]
-    public async Task TryHandleAsync_InvalidOperationException_Devuelve409()
+    public async Task TryHandleAsync_ConflictException_Devuelve409()
     {
-        var exception = new InvalidOperationException(
+        var exception = new ConflictException(
             "Ya existe una categoría con ese nombre.");
 
         var (context, result) = await EjecutarHandler(exception);

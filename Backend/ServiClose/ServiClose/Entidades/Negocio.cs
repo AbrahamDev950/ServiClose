@@ -22,7 +22,7 @@ public class Negocio
     
     // Representa la URL de la imagen de portada del negocio. Puede ser nula si no se ha proporcionado ninguna imagen.
     public string? CoverImagenUrl { get; set; }
-
+    // Identificador del objeto en Cloudflare R2.
     public string? CoverImagenKey { get; set; }
     [Required] public bool Activo { get; set; } = true;
     

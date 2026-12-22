@@ -52,8 +52,7 @@ public class NegocioServicio : INegocioServicio
     /// <returns></returns>
     public async Task<NegocioDto> ObtenerNegocioPorId(int id)
     {
-        var negocio = ObtenerOLanzar(id); 
-        return await negocio.ContinueWith(task => _negocioMapper.ToDto(task.Result));
+        return _negocioMapper.ToDto(await ObtenerOLanzar(id));
     }
 
     /// <summary>
@@ -66,15 +65,15 @@ public class NegocioServicio : INegocioServicio
         await ValidarNombreUnico(requestCreacionDto.Nombre.Trim());
         await ValidarEmailUnico(requestCreacionDto.Email.Trim());
         await ValidarTelefonoUnico(requestCreacionDto.Telefono.Trim());
+        await ValidarDescripcion(requestCreacionDto.Descripcion.Trim());
 
         var negocio = _negocioMapper.ToEntity(requestCreacionDto);
         RecortarCampos(negocio);
         negocio.FechaCreacion = DateTime.UtcNow;
 
-        await AsignarCover(negocio, requestCreacionDto.CoverImagenUrl);
+        await AsignarCover(negocio, requestCreacionDto.CoverImagen);
         _context.Negocios.Add(negocio);
         await GuardarConCover(negocio, claveAnterior: null);
-
         return _negocioMapper.ToDto(negocio);
     }
 
@@ -91,33 +90,17 @@ public class NegocioServicio : INegocioServicio
         await ValidarNombreUnico(requestActualizarDto.Nombre.Trim(), id);
         await ValidarEmailUnico(requestActualizarDto.Email.Trim(), id);
         await ValidarTelefonoUnico(requestActualizarDto.Telefono.Trim(), id);
+        await ValidarDescripcion(requestActualizarDto.Descripcion.Trim());
+
+        var claveAnterior = negocio.CoverImagenKey;
 
         _negocioMapper.UpdateEntity(requestActualizarDto, negocio);
         RecortarCampos(negocio);
         negocio.FechaActualizacion = DateTime.UtcNow;
-        
-        if (requestActualizarDto.CoverImagenUrl is not null)
-        {
-            var validacion = await _imageValidator.ValidateAsync(
-                requestActualizarDto.CoverImagenUrl);
 
-            if (!validacion.IsValid)
-                throw new ArgumentException(validacion.Error);
+        await AsignarCover(negocio, requestActualizarDto.CoverImagenUrl);
+        await GuardarConCover(negocio, claveAnterior);
 
-            var imagen = requestActualizarDto.CoverImagenUrl;
-
-            await using var stream = imagen.OpenReadStream();
-
-            var resultado = await _imageStorageService.UploadAsync(
-                stream,
-                $"cover{validacion.Extension}",
-                validacion.ContentType!);
-
-            negocio.CoverImagenUrl = resultado.Url;
-            negocio.CoverImagenKey = resultado.Key;
-        }
-
-        await _context.SaveChangesAsync();
         return _negocioMapper.ToDto(negocio);
     }
 
@@ -139,6 +122,11 @@ public class NegocioServicio : INegocioServicio
 
         if (requestPatchDto.Telefono is not null)
             await ValidarTelefonoUnico(requestPatchDto.Telefono.Trim(), id);
+
+        if (requestPatchDto.Descripcion is not null)
+        {
+            await ValidarDescripcion(requestPatchDto.Descripcion.Trim());
+        }
 
         var claveAnterior = negocio.CoverImagenKey;
 
@@ -184,7 +172,7 @@ public class NegocioServicio : INegocioServicio
     /// <exception cref="ConflictException"></exception>
     private async Task ValidarNombreUnico(string nombre, int? idExcluir = null)
     {
-        if (!Regex.IsMatch(nombre, @"^[\p{L}\p{N}\s.'&-]+$"))
+        if (!Regex.IsMatch(nombre, @"^[\p{L}\p{N}\s.'&-]+$") || nombre.Length < 1 || nombre.Length > 100)
             throw new ArgumentException("El nombre del negocio contiene caracteres no permitidos.");
 
         if (await _context.Negocios.AnyAsync(n => n.Nombre == nombre && (idExcluir == null || n.Id != idExcluir)))
@@ -200,7 +188,7 @@ public class NegocioServicio : INegocioServicio
     /// <exception cref="ConflictException"></exception>
     private async Task ValidarEmailUnico(string email, int? idExcluir = null)
     {
-        if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$") && email.Contains(" "))
+        if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
             throw new ArgumentException("El correo electrónico no es válido.");
 
         if (await _context.Negocios.AnyAsync(n => n.Email == email && (idExcluir == null || n.Id != idExcluir)))
@@ -217,11 +205,20 @@ public class NegocioServicio : INegocioServicio
     private async Task ValidarTelefonoUnico(string telefono, int? idExcluir = null)
     {
         if (!Regex.IsMatch(telefono, @"^\+?\d{1,3}?[- .]?\(?\d{1,4}?\)?[- .]?\d{1,4}[- .]?\d{1,9}$") 
-            && telefono.Contains(" ") && telefono.Length < 7 || telefono.Length > 10)
+            || telefono.Length < 7 || telefono.Length > 10)
             throw new ArgumentException("El número de teléfono no es válido.");
 
         if (await _context.Negocios.AnyAsync(n => n.Telefono == telefono && (idExcluir == null || n.Id != idExcluir)))
             throw new ConflictException($"Ya existe un negocio con el número de teléfono '{telefono}'.");
+    }
+    
+    // Permitir caracteres alfanuméricos, espacios, apóstrofes, guiones y puntos en la descripción
+    // No permitir dobles espacios consecutivos, ni espacios al inicio o al final
+    private async Task ValidarDescripcion(string descripcion)
+    {
+        if (!Regex.IsMatch(descripcion, @"^[\p{L}\p{N}\s.'&-]+$") || Regex.IsMatch(descripcion, @"\s{2,}") || descripcion.StartsWith(' ') || descripcion.EndsWith(' ')
+            || descripcion.Length < 10 || descripcion.Length > 500)
+            throw new ArgumentException("La descripción del negocio contiene caracteres no permitidos.");
     }
     
     /// <summary>
@@ -233,6 +230,7 @@ public class NegocioServicio : INegocioServicio
         negocio.Nombre = negocio.Nombre.Trim();
         negocio.Email = negocio.Email.Trim();
         negocio.Telefono = negocio.Telefono.Trim();
+        negocio.Descripcion = negocio.Descripcion.Trim();
     }
 
 // ----- Imágenes -----

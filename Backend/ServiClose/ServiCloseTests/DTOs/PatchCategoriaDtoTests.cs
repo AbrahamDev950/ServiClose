@@ -25,7 +25,7 @@ public class PatchCategoriaDtoTests
     {
         var errores = Validar(new PatchCategoriaDto());
 
-        Assert.AreEqual(0, errores.Count);
+        Assert.IsEmpty(errores);
     }
 
     [TestMethod]
@@ -33,7 +33,7 @@ public class PatchCategoriaDtoTests
     {
         var errores = Validar(new PatchCategoriaDto { Activo = false });
 
-        Assert.AreEqual(0, errores.Count);
+        Assert.IsEmpty(errores);
     }
 
     [TestMethod]
@@ -41,7 +41,7 @@ public class PatchCategoriaDtoTests
     {
         var errores = Validar(new PatchCategoriaDto { Nombre = "Comida rápida" });
 
-        Assert.AreEqual(0, errores.Count);
+        Assert.IsEmpty(errores);
     }
 
     [TestMethod]
@@ -85,7 +85,7 @@ public class PatchCategoriaDtoTests
     {
         var errores = Validar(new PatchCategoriaDto { Descripcion = "Restaurantes y puestos de comida" });
 
-        Assert.AreEqual(0, errores.Count);
+        Assert.IsEmpty(errores);
     }
 
     [TestMethod]

@@ -8,10 +8,12 @@ namespace ServiClose.DTOs;
 public class CreacionNegocioDto
 {
     [Required]
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "El nombre del negocio debe tener entre 1 y 100 caracteres.")]
     [RegularExpression(@"^\S+(?: \S+)*$",
         ErrorMessage = "El nombre no puede tener espacios al inicio, al final ni espacios consecutivos.")]
     public string Nombre { get; set; } = null!;
     [Required]
+    [StringLength(500, MinimumLength = 10, ErrorMessage = "La descripción del negocio debe tener entre 1 y 500 caracteres.")]
     [RegularExpression(@"^\S+(?: \S+)*$",
         ErrorMessage = "La descripción no puede tener espacios al inicio, al final ni espacios consecutivos.")]
     public string Descripcion { get; set; } = null!;
@@ -25,8 +27,8 @@ public class CreacionNegocioDto
         ErrorMessage = "El número de teléfono no es válido.")]
     public string Telefono { get; set; } = null!;
   
-    public IFormFile? CoverImagenUrl { get; set; }
-    public string? CoverImagenKey { get; set; }
+    // Representa la imagen de portada del negocio. Puede ser nula si no se proporciona ninguna imagen.
+    public IFormFile? CoverImagen { get; set; }
     public string? Website { get; set; }
     
 }

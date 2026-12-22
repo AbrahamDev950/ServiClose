@@ -13,6 +13,7 @@ public class R2ImageStorageService : IImageStorageService
 {
     private readonly IAmazonS3 _s3Client;
     private readonly R2Settings _settings;
+    private readonly ILogger<R2ImageStorageService> _logger;
 
     public R2ImageStorageService(
         IAmazonS3 s3Client,
@@ -20,10 +21,14 @@ public class R2ImageStorageService : IImageStorageService
     {
         _s3Client = s3Client;
         _settings = options.Value;
+        _logger = LoggerFactory.Create(builder =>
+        {
+            builder.AddConsole();
+        }).CreateLogger<R2ImageStorageService>();
     }
 
     /// <summary>
-    /// Sube una imagen a Amazon S3 y devuelve la información de la imagen subida, incluyendo la clave y la URL pública.
+    /// Sube una imagen y devuelve la información de la imagen subida, incluyendo la clave y la URL pública.
     /// </summary>
     /// <param name="file"></param>
     /// <param name="fileName"></param>
@@ -51,6 +56,7 @@ public class R2ImageStorageService : IImageStorageService
             DisableDefaultChecksumValidation = true
         };
 
+        _logger.LogInformation("Subiendo imagen con clave: {Key}", key);
         await _s3Client.PutObjectAsync(request);
 
         return new ImageUploadResult
@@ -61,7 +67,7 @@ public class R2ImageStorageService : IImageStorageService
     }
 
     /// <summary>
-    /// Elimina una imagen de Amazon S3.
+    /// Elimina una imagen.
     /// </summary>
     /// <param name="key"></param>
     /// <returns></returns>
@@ -73,6 +79,7 @@ public class R2ImageStorageService : IImageStorageService
             Key = key
         };
 
+        _logger.LogInformation("Eliminando imagen con clave: {Key}", key);
         await _s3Client.DeleteObjectAsync(request);
     }
 }

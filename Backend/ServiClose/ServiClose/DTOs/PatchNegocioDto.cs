@@ -7,9 +7,11 @@ namespace ServiClose.DTOs;
 /// </summary>
 public class PatchNegocioDto
 {
+    [StringLength(100, MinimumLength = 1, ErrorMessage = "El nombre del negocio debe tener entre 1 y 100 caracteres.")]
     [RegularExpression(@"^\S+(?: \S+)*$",
         ErrorMessage = "El nombre no puede tener espacios al inicio, al final ni espacios consecutivos.")]
     public string? Nombre { get; set; }
+    [StringLength(500, MinimumLength = 1, ErrorMessage = "La descripción del negocio debe tener entre 1 y 500 caracteres.")]
     [RegularExpression(@"^\S+(?: \S+)*$",
         ErrorMessage = "La descripción no puede tener espacios al inicio, al final ni espacios consecutivos.")]
     public string? Descripcion { get; set; }

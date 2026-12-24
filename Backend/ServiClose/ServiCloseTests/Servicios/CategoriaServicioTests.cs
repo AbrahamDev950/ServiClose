@@ -109,6 +109,36 @@ public class CategoriaServicioTests
     }
 
     [TestMethod]
+    public async Task ObtenerCategoriaPorId_ConNegociosAsociados_DevuelveNegocios()
+    {
+        await using var context = CrearContexto();
+        var servicio = CrearServicio(context);
+
+        var categoria = await CrearCategoriaPrueba(context);
+        var negocio = new Negocio
+        {
+            Nombre = "Servicio Local",
+            Descripcion = "Descripción del negocio",
+            Email = "local@example.com",
+            Telefono = "555123456",
+            FechaCreacion = DateTimeOffset.UtcNow
+        };
+        context.Negocios.Add(negocio);
+        context.NegocioCategorias.Add(new NegocioCategoria
+        {
+            Negocio = negocio,
+            Categoria = categoria
+        });
+        await context.SaveChangesAsync();
+
+        var resultado = await servicio.ObtenerCategoriaPorId(categoria.Id);
+
+        Assert.HasCount(1, resultado.Negocios);
+        Assert.AreEqual(negocio.Id, resultado.Negocios[0].Id);
+        Assert.AreEqual("Servicio Local", resultado.Negocios[0].Nombre);
+    }
+
+    [TestMethod]
     public async Task ObtenerCategoriaPorId_IdInexistente_LanzaNotFoundException()
     {
         await using var context = CrearContexto();
@@ -117,7 +147,6 @@ public class CategoriaServicioTests
         await Assert.ThrowsAsync<NotFoundException>(
             async () => await servicio.ObtenerCategoriaPorId(999));
     }
-
     // ---------- CrearCategoria ----------
 
     [TestMethod]

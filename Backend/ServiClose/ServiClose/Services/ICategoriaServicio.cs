@@ -9,7 +9,7 @@ namespace ServiClose.Services;
 public interface ICategoriaServicio
 {
     Task<IEnumerable<CategoriaDto>> ObtenerTodas();
-    Task<CategoriaDto> ObtenerCategoriaPorId(int id);
+    Task<CategoriaDetalleDto> ObtenerCategoriaPorId(int id);
     Task<CategoriaDto> CrearCategoria(CreacionCategoriaDto requestCreacionDto);
     Task<CategoriaDto> ActualizarCategoria(int id, ActualizarCategoriaDto requestActualizarDto);
     Task<CategoriaDto> ParchearCategoria(int id, PatchCategoriaDto requestPatchDto);

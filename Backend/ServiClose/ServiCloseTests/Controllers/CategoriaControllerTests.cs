@@ -62,7 +62,7 @@ public class CategoriaControllerTests
     {
         // Arrange
         _servicioMock.Setup(s => s.ObtenerCategoriaPorId(99))
-                     .ReturnsAsync((CategoriaDto?)null);
+                     .ReturnsAsync((CategoriaDetalleDto?)null);
 
         // Act
         var resultado = await _controller.ObtenerCategoriaPorId(99);
@@ -81,7 +81,7 @@ public class CategoriaControllerTests
     [TestMethod]
     public async Task ObtenerCategoriaPorId_CuandoExiste_DevuelveOk()
     {
-        var dto = new CategoriaDto { Id = 1, Nombre = "Comida" };
+        var dto = new CategoriaDetalleDto { Id = 1, Nombre = "Comida" };
         _servicioMock.Setup(s => s.ObtenerCategoriaPorId(1)).ReturnsAsync(dto);
 
         var resultado = await _controller.ObtenerCategoriaPorId(1);

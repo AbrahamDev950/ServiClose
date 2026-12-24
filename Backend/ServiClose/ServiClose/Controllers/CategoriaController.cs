@@ -35,14 +35,14 @@ public class CategoriaController : ControllerBase
     /// <response code="200">Devuelve la categoría solicitada.</response>
     /// <response code="404">Devuelve un error si la categoría no se encuentra.</response>
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<CategoriaDto>> ObtenerCategoriaPorId(int id)
+    public async Task<ActionResult<CategoriaDetalleDto>> ObtenerCategoriaPorId(int id)
     {
         var categoria = await _categoriaService.ObtenerCategoriaPorId(id);
         return categoria is null
             ? NotFound(new { mensaje = $"No se encontró la categoría con Id {id}." })
             : Ok(categoria);
     }
-
+    
     /// <summary>
     /// Crea una nueva categoría de negocio.
     /// </summary>

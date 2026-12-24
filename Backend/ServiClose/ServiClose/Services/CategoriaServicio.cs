@@ -32,7 +32,10 @@ public class CategoriaServicio : ICategoriaServicio
     /// <returns></returns>
     public async Task<IEnumerable<CategoriaDto>> ObtenerTodas()
     {
-        var categorias = await _context.Categorias.AsNoTracking().ToListAsync();
+        var categorias = await _context.Categorias
+            
+            .AsNoTracking()
+            .ToListAsync();
         return categorias.Select(_categoriaMapper.ToDto);
     }
 
@@ -41,14 +44,31 @@ public class CategoriaServicio : ICategoriaServicio
     /// </summary>
     /// <param name="id"></param>
     /// <returns></returns>
-    public async Task<CategoriaDto> ObtenerCategoriaPorId(int id)
+    public async Task<CategoriaDetalleDto> ObtenerCategoriaPorId(int id)
     {
         var categoria = await ObtenerOLanzar(id);
-            //
-            // .Include(c => c.NegocioCategorias)
-            // .ThenInclude(nc => nc.Negocio)
 
-        return _categoriaMapper.ToDto(categoria);
+        var negocios = await _context.NegocioCategorias
+            .Where(nc => nc.CategoriaId == id)
+            .AsNoTracking()
+            .Select(nc => new NegocioCategoriaDto
+            {
+                Id = nc.Negocio.Id,
+                Nombre = nc.Negocio.Nombre,
+                Descripcion = nc.Negocio.Descripcion,
+                CoverImagenUrl = nc.Negocio.CoverImagenUrl,
+                Activo = nc.Negocio.Activo
+            })
+            .ToListAsync();
+
+        return new CategoriaDetalleDto
+        {
+            Id = categoria.Id,
+            Nombre = categoria.Nombre,
+            Descripcion = categoria.Descripcion,
+            Activo = categoria.Activo,
+            Negocios = negocios
+        };
     }
 
     /// <summary>

@@ -67,6 +67,9 @@ public class NegocioServicio : INegocioServicio
         await ValidarTelefonoUnico(requestCreacionDto.Telefono.Trim());
         await ValidarDescripcion(requestCreacionDto.Descripcion.Trim());
 
+        if (requestCreacionDto.CategoriaIds is null || requestCreacionDto.CategoriaIds.Count == 0)
+            throw new ArgumentException("Debe seleccionar al menos una categoría.");
+
         var negocio = _negocioMapper.ToEntity(requestCreacionDto);
 
         RecortarCampos(negocio);
@@ -248,14 +251,13 @@ public class NegocioServicio : INegocioServicio
         Negocio negocio,
         List<int> categoriaIds)
     {
+        var idsUnicos = categoriaIds.Distinct().ToList();
         var categorias = await _context.Categorias
-            .Where(c => categoriaIds.Contains(c.Id) && c.Activo)
+            .Where(c => idsUnicos.Contains(c.Id) && c.Activo)
             .ToListAsync();
 
-        if (categorias.Count != categoriaIds.Distinct().Count())
-        {
+        if (categorias.Count != idsUnicos.Count)
             throw new NotFoundException("Una o varias categorías no existen o están inactivas.");
-        }
 
         negocio.NegocioCategorias = categorias
             .Select(c => new NegocioCategoria

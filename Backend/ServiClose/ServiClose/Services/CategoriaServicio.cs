@@ -78,12 +78,12 @@ public class CategoriaServicio : ICategoriaServicio
     /// <returns></returns>
     public async Task<CategoriaDto> CrearCategoria(CreacionCategoriaDto requestCreacionDto)
     {
-        var nombre = requestCreacionDto.Nombre.Trim();
-        await ValidarNombreUnico(nombre);
+        var nombre = requestCreacionDto.Nombre.Trim().ToLowerInvariant();
+        nombre = await ValidarNombreUnico(nombre);
 
         var entidad = _categoriaMapper.ToEntity(requestCreacionDto);
         entidad.Nombre = nombre;
-        entidad.Descripcion = requestCreacionDto.Descripcion!.Trim();
+        entidad.Descripcion = requestCreacionDto.Descripcion!.Trim().ToLowerInvariant();
 
         _context.Categorias.Add(entidad);
         await _context.SaveChangesAsync();
@@ -100,12 +100,12 @@ public class CategoriaServicio : ICategoriaServicio
     public async Task<CategoriaDto> ActualizarCategoria(int id, ActualizarCategoriaDto requestActualizarDto)
     {
         var categoria = await ObtenerOLanzar(id);
-        var nombre = requestActualizarDto.Nombre.Trim();
-        await ValidarNombreUnico(nombre, id);
+        var nombre = requestActualizarDto.Nombre.Trim().ToLowerInvariant();
+        nombre = await ValidarNombreUnico(nombre, id);
 
         _categoriaMapper.UpdateEntity(requestActualizarDto, categoria);
         categoria.Nombre = nombre;
-        categoria.Descripcion = requestActualizarDto.Descripcion!.Trim();
+        categoria.Descripcion = requestActualizarDto.Descripcion!.Trim().ToLowerInvariant();
 
         await _context.SaveChangesAsync();
 
@@ -124,13 +124,14 @@ public class CategoriaServicio : ICategoriaServicio
 
         if (requestPatchDto.Nombre is not null)
         {
+            // Validar y normalizar el nombre
             var nombre = ValidarTexto(requestPatchDto.Nombre, "El nombre");
-            await ValidarNombreUnico(nombre, id);
+            nombre = await ValidarNombreUnico(nombre, id);
             categoria.Nombre = nombre;
         }
 
         if (requestPatchDto.Descripcion is not null)
-            categoria.Descripcion = ValidarTexto(requestPatchDto.Descripcion, "La descripción");
+            categoria.Descripcion = ValidarTexto(requestPatchDto.Descripcion, "La descripción").ToLowerInvariant();
 
         if (requestPatchDto.Activo.HasValue)
             categoria.Activo = requestPatchDto.Activo.Value;
@@ -168,13 +169,14 @@ public class CategoriaServicio : ICategoriaServicio
     /// <param name="nombre"></param>
     /// <param name="excluirId"></param>
     /// <exception cref="InvalidOperationException"></exception>
-    private async Task ValidarNombreUnico(string nombre, int? excluirId = null)
+    private async Task<string> ValidarNombreUnico(string nombre, int? excluirId = null)
     {
         var existe = await _context.Categorias
             .AnyAsync(c => c.Id != excluirId && c.Nombre.ToLower() == nombre.ToLower());
 
         if (existe)
-            throw new InvalidOperationException($"Ya existe una categoría con el nombre '{nombre}'.");
+            throw new ConflictException($"Ya existe una categoría con el nombre '{nombre}'.");
+        return nombre;
     }
     
     /// <summary>

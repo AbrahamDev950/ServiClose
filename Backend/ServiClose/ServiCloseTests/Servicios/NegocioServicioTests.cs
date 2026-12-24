@@ -138,7 +138,9 @@ public class NegocioServicioTests
     [TestMethod]
     public async Task CrearNegocio_DatosConEspacios_GuardaRecortado()
     {
+        var categoria = await SembrarCategoria();
         var dto = DtoCreacion("  Tacos Juan  ", " Deliciosos tacos "," juan@correo.com ", " 4771234567 ");
+        dto.CategoriaIds = [categoria.Id];
 
         await _servicio.CrearNegocio(dto);
 
@@ -150,10 +152,14 @@ public class NegocioServicioTests
     }
 
     [TestMethod]
-    public async Task CrearNegocio_ConCategoria_DevuelveCategoriaYDatosDelNegocio()
+    public async Task CrearNegocio_ConVariasCategorias_DevuelveCategoriasYDatosDelNegocio()
     {
-        var categoria = new Categoria { Nombre = "Restaurantes" };
-        _context.Categorias.Add(categoria);
+        var categorias = new[]
+        {
+            new Categoria { Nombre = "Restaurantes" },
+            new Categoria { Nombre = "Comida rápida" }
+        };
+        _context.Categorias.AddRange(categorias);
         await _context.SaveChangesAsync();
 
         var dto = DtoCreacion(
@@ -161,7 +167,7 @@ public class NegocioServicioTests
             "Deliciosos tacos",
             "juan@correo.com",
             "4771234567");
-        dto.CategoriaIds = [categoria.Id];
+        dto.CategoriaIds = categorias.Select(c => c.Id).ToList();
 
         var resultado = await _servicio.CrearNegocio(dto);
 
@@ -169,9 +175,46 @@ public class NegocioServicioTests
         Assert.AreEqual("Deliciosos tacos", resultado.Descripcion);
         Assert.AreEqual("juan@correo.com", resultado.Email);
         Assert.AreEqual("4771234567", resultado.Telefono);
-        Assert.HasCount(1, resultado.Categorias);
-        Assert.AreEqual(categoria.Id, resultado.Categorias[0].Id);
-        Assert.AreEqual("Restaurantes", resultado.Categorias[0].Nombre);
+        Assert.HasCount(2, resultado.Categorias);
+        CollectionAssert.AreEquivalent(
+            categorias.Select(c => c.Id).ToList(),
+            resultado.Categorias.Select(c => c.Id).ToList());
+    }
+
+    [TestMethod]
+    public async Task CrearNegocio_SinCategoria_LanzaArgumentException()
+    {
+        var dto = DtoCreacion("Tacos Juan", "Deliciosos tacos", "juan@correo.com", "4771234567");
+
+        await Assert.ThrowsExactlyAsync<ArgumentException>(() => _servicio.CrearNegocio(dto));
+
+        Assert.AreEqual(0, await _context.Negocios.CountAsync());
+    }
+
+    [TestMethod]
+    [DataRow(false, DisplayName = "La categoría no existe")]
+    [DataRow(true, DisplayName = "La categoría está inactiva")]
+    public async Task CrearNegocio_CategoriaNoDisponible_LanzaNotFound(bool inactiva)
+    {
+        var categoriaActiva = new Categoria { Nombre = "Activa" };
+        _context.Categorias.Add(categoriaActiva);
+        await _context.SaveChangesAsync();
+
+        var categoriaNoDisponibleId = 999;
+        if (inactiva)
+        {
+            var categoria = new Categoria { Nombre = "Inactiva", Activo = false };
+            _context.Categorias.Add(categoria);
+            await _context.SaveChangesAsync();
+            categoriaNoDisponibleId = categoria.Id;
+        }
+
+        var dto = DtoCreacion("Tacos Juan", "Deliciosos tacos", "juan@correo.com", "4771234567");
+        dto.CategoriaIds = [categoriaActiva.Id, categoriaNoDisponibleId];
+
+        await Assert.ThrowsExactlyAsync<NotFoundException>(() => _servicio.CrearNegocio(dto));
+
+        Assert.AreEqual(0, await _context.Negocios.CountAsync());
     }
 
     /// <summary>
@@ -225,8 +268,10 @@ public class NegocioServicioTests
     [TestMethod]
     public async Task CrearNegocio_FallaAlGuardar_BorraImagenSubida()
     {
+        var categoria = await SembrarCategoria();
         _falla.Activa = true;
         var dto = DtoCreacion("Tacos", "Descripción del negocio", "a@correo.com", "4771234567", CrearJpeg());
+        dto.CategoriaIds = [categoria.Id];
 
         await Assert.ThrowsExactlyAsync<DbUpdateException>(() => _servicio.CrearNegocio(dto));
 
@@ -437,6 +482,14 @@ public class NegocioServicioTests
         await _context.SaveChangesAsync();
         _context.ChangeTracker.Clear();
         return negocio;
+    }
+
+    private async Task<Categoria> SembrarCategoria()
+    {
+        var categoria = new Categoria { Nombre = "Restaurantes" };
+        _context.Categorias.Add(categoria);
+        await _context.SaveChangesAsync();
+        return categoria;
     }
 
     private static CreacionNegocioDto DtoCreacion(

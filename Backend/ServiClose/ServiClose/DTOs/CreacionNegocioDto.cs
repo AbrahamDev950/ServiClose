@@ -33,6 +33,7 @@ public class CreacionNegocioDto
     public IFormFile? CoverImagen { get; set; }
     public string? Website { get; set; }
     
+    [Required]
     [ModelBinder(binderType: typeof(TypeBinder))]
     public List<int> CategoriaIds { get; set; } = new();
 

@@ -7,6 +7,7 @@ using ServiClose.Middleware;
 using ServiClose.Services;
 using Amazon.S3;
 using Microsoft.Extensions.Options;
+using Microsoft.OpenApi;
 using ServiClose.Configuracion;
 using ServiClose.Services.Almacenamiento;
 using ServiClose.Servicios.Almacenamiento;
@@ -65,15 +66,36 @@ public class Startup
             options.UseSqlServer(
                 Configuration.GetConnectionString("DefaultConnection")));
         services.AddEndpointsApiExplorer();
+        services.AddSwaggerGen(options =>
+        {
+            options.SwaggerDoc("v1", new OpenApiInfo
+            {
+                Title = "ServiClose API",
+                Version = "v1",
+                Description = "Gestion de ServiClose."
+            });
+
+            var xmlFile = $"{typeof(Startup).Assembly.GetName().Name}.xml";
+            var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+            if (File.Exists(xmlPath))
+            {
+                options.IncludeXmlComments(xmlPath);
+            }
+        });
     }
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
-        
         // Configure the HTTP request pipeline.
         if (env.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
+            app.UseSwagger();
+            app.UseSwaggerUI(options =>
+            {
+                options.SwaggerEndpoint("/swagger/v1/swagger.json", "ServiClose API v1");
+                options.RoutePrefix = "swagger";
+            });
         }
         app.UseExceptionHandler();
 

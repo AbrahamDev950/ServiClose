@@ -64,7 +64,6 @@ public class Startup
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseSqlServer(
                 Configuration.GetConnectionString("DefaultConnection")));
-        services.AddControllers();
         services.AddEndpointsApiExplorer();
     }
 

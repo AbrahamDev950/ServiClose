@@ -27,6 +27,16 @@ public class Startup
 
     public void ConfigureServices(IServiceCollection services)
     {
+        services.AddCors(options =>
+        {
+            options.AddPolicy("FrontendPolicy", policy =>
+            {
+                policy
+                    .WithOrigins("http://localhost:5173")
+                    .AllowAnyHeader()
+                    .AllowAnyMethod();
+            });
+        });
         // Configuración de R2Settings a partir del archivo de configuración
         services.Configure<R2Settings>(
             Configuration.GetSection("R2"));
@@ -97,6 +107,7 @@ public class Startup
                 options.RoutePrefix = "swagger";
             });
         }
+        app.UseCors("FrontendPolicy");
         app.UseExceptionHandler();
 
         app.UseHttpsRedirection();

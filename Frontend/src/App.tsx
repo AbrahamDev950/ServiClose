@@ -2,30 +2,97 @@ import { Routes, Route } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { obtenerCategorias } from './services/categoriaService'
 import type { Categoria } from './types/categoria'
+import { obtenerNegocios } from './services/negocioService'
+import type { Negocio } from './types/negocio'
+import NegocioCard from './components/negocios/NegocioCard'
 import './App.css'
 
 function Inicio() {
     const [categorias, setCategorias] = useState<Categoria[]>([])
+    const [negocios, setNegocios] = useState<Negocio[]>([])
+    const [errorNegocios, setErrorNegocios] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
+    const [texto, setTexto] = useState('')
+    const [seleccionada, setSeleccionada] = useState<Categoria['id'] | null>(null)
 
     useEffect(() => {
         obtenerCategorias()
             .then(setCategorias)
             .catch((error: Error) => setError(error.message))
+        obtenerNegocios()
+            .then(setNegocios)
+            .catch((error: Error) => setErrorNegocios(error.message))
     }, [])
 
+    const busqueda = texto.trim().toLowerCase()
+    const visibles = negocios.filter((negocio) => {
+        const contenido = [
+            negocio.nombre,
+            negocio.descripcion,
+            ...negocio.categorias.map((c) => c.nombre),
+        ].join(' ').toLowerCase()
+
+        return contenido.includes(busqueda) &&
+            (seleccionada === null || negocio.categorias.some((c) => c.id === seleccionada))
+    })
+
     return (
-        <div>
-            <h1>Inicio ServiClose</h1>
+        <>
+            <header className="encabezado">
+                <div className="ancho">ServiClose</div>
+            </header>
 
-            <h2>Categorías</h2>
+            <main className="ancho">
+                <section className="portada">
+                    <p className="portada-etiqueta">Explora tu barrio</p>
+                    <h1>Encuentra lo que necesitas, cerca de ti.</h1>
+                    <p>Busca servicios y negocios locales.</p>
+                    <input
+                        type="search"
+                        className="buscador"
+                        aria-label="¿Qué necesitas?"
+                        placeholder="¿Qué necesitas? Ej. plomería, veterinaria, limpieza"
+                        value={texto}
+                        onChange={(e) => setTexto(e.target.value)}
+                    />
+                </section>
 
-            {error && <p>Error: {error}</p>}
+                {error && <p className="error">Error: {error}</p>}
+                <div className="filtros">
+                    <button
+                        type="button"
+                        aria-pressed={seleccionada === null}
+                        onClick={() => setSeleccionada(null)}
+                    >
+                        Todos
+                    </button>
+                    {categorias.map((categoria) => (
+                        <button
+                            type="button"
+                            key={categoria.id}
+                            aria-pressed={seleccionada === categoria.id}
+                            onClick={() => setSeleccionada(categoria.id)}
+                        >
+                            {categoria.nombre}
+                        </button>
+                    ))}
+                </div>
 
-            {categorias.map((categoria) => (
-                <p key={categoria.id}>{categoria.nombre}</p>
-            ))}
-        </div>
+                <div className="resultados">
+                    <section>
+                        <h2>Servicios cerca de ti</h2>
+                        <p className="conteo">{visibles.length} resultados</p>
+                        {errorNegocios && <p className="error">Error: {errorNegocios}</p>}
+                        <div className="lista">
+                            {visibles.map((negocio, i) => (
+                                <NegocioCard key={negocio.id} negocio={negocio} numero={i + 1} />
+                            ))}
+                        </div>
+                    </section>
+                    
+                </div>
+            </main>
+        </>
     )
 }
 

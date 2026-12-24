@@ -1,0 +1,41 @@
+.negocio-card {
+    display: flex;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #dfe6dc;
+    border-radius: 14px;
+    background: #fff;
+    color: inherit;
+    text-decoration: none;
+}
+
+.negocio-card:hover { border-color: #7fa374; }
+
+.negocio-card-imagen {
+    display: grid;
+    flex: 0 0 56px;
+    height: 56px;
+    place-items: center;
+    object-fit: cover;
+    border-radius: 10px;
+    background: #e3f0db;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.negocio-card-contenido { min-width: 0; }
+
+.negocio-card h3 { font-size: 1.1rem; }
+
+.negocio-card-numero {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #eef4ea;
+    font-size: 0.75rem;
+}
+
+.negocio-card-categorias { font-size: 0.85rem; color: #5c6b63; }
+
+.negocio-card-descripcion { margin-top: 8px; font-size: 0.93rem; }
+
+.negocio-card-inactivo { color: #a12a1f; font-size: 0.85rem; font-weight: 600; }

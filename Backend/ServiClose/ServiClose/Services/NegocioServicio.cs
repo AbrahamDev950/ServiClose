@@ -41,8 +41,7 @@ public class NegocioServicio : INegocioServicio
     /// <returns></returns>
     public async Task<IEnumerable<NegocioDto>> ObtenerNegocios()
     {
-        var negocios = await _context.Negocios.AsNoTracking().ToListAsync();
-        return negocios.Select(_negocioMapper.ToDto);
+        return await _negocioMapper.ProjectToDto(_context.Negocios).ToListAsync();
     }
 
     /// <summary>
@@ -52,7 +51,7 @@ public class NegocioServicio : INegocioServicio
     /// <returns></returns>
     public async Task<NegocioDto> ObtenerNegocioPorId(int id)
     {
-        return _negocioMapper.ToDto(await ObtenerOLanzar(id));
+        return await ObtenerDtoOLanzar(id);
     }
 
     /// <summary>
@@ -60,7 +59,8 @@ public class NegocioServicio : INegocioServicio
     /// </summary>
     /// <param name="requestCreacionDto"></param>
     /// <returns></returns>
-    public async Task<NegocioDto> CrearNegocio(CreacionNegocioDto requestCreacionDto)
+    public async Task<NegocioDto> CrearNegocio(
+        CreacionNegocioDto requestCreacionDto)
     {
         await ValidarNombreUnico(requestCreacionDto.Nombre.Trim());
         await ValidarEmailUnico(requestCreacionDto.Email.Trim());
@@ -68,13 +68,19 @@ public class NegocioServicio : INegocioServicio
         await ValidarDescripcion(requestCreacionDto.Descripcion.Trim());
 
         var negocio = _negocioMapper.ToEntity(requestCreacionDto);
+
         RecortarCampos(negocio);
         negocio.FechaCreacion = DateTime.UtcNow;
 
+        await AsignarCategorias(negocio, requestCreacionDto.CategoriaIds);
+
         await AsignarCover(negocio, requestCreacionDto.CoverImagen);
+
         _context.Negocios.Add(negocio);
+
         await GuardarConCover(negocio, claveAnterior: null);
-        return _negocioMapper.ToDto(negocio);
+
+        return await ObtenerDtoOLanzar(negocio.Id);
     }
 
     /// <summary>
@@ -101,7 +107,7 @@ public class NegocioServicio : INegocioServicio
         await AsignarCover(negocio, requestActualizarDto.CoverImagenUrl);
         await GuardarConCover(negocio, claveAnterior);
 
-        return _negocioMapper.ToDto(negocio);
+        return await ObtenerDtoOLanzar(negocio.Id);
     }
 
     /// <summary>
@@ -137,7 +143,7 @@ public class NegocioServicio : INegocioServicio
         await AsignarCover(negocio, requestPatchDto.CoverImagenUrl);
         await GuardarConCover(negocio, claveAnterior);
 
-        return _negocioMapper.ToDto(negocio);
+        return await ObtenerDtoOLanzar(negocio.Id);
     }
 
     /// <summary>
@@ -161,6 +167,11 @@ public class NegocioServicio : INegocioServicio
     /// <exception cref="NotFoundException"></exception>
     private async Task<Negocio> ObtenerOLanzar(int id) =>
         await _context.Negocios.FindAsync(id)
+        ?? throw new NotFoundException($"No se encontró el negocio con Id {id}.");
+
+    private async Task<NegocioDto> ObtenerDtoOLanzar(int id) =>
+        await _negocioMapper.ProjectToDto(_context.Negocios.Where(n => n.Id == id))
+            .FirstOrDefaultAsync()
         ?? throw new NotFoundException($"No se encontró el negocio con Id {id}.");
 
     /// <summary>
@@ -231,6 +242,28 @@ public class NegocioServicio : INegocioServicio
         negocio.Email = negocio.Email.Trim();
         negocio.Telefono = negocio.Telefono.Trim();
         negocio.Descripcion = negocio.Descripcion.Trim();
+    }
+    
+    private async Task AsignarCategorias(
+        Negocio negocio,
+        List<int> categoriaIds)
+    {
+        var categorias = await _context.Categorias
+            .Where(c => categoriaIds.Contains(c.Id) && c.Activo)
+            .ToListAsync();
+
+        if (categorias.Count != categoriaIds.Distinct().Count())
+        {
+            throw new NotFoundException("Una o varias categorías no existen o están inactivas.");
+        }
+
+        negocio.NegocioCategorias = categorias
+            .Select(c => new NegocioCategoria
+            {
+                CategoriaId = c.Id,
+                Categoria = c
+            })
+            .ToList();
     }
 
 // ----- Imágenes -----

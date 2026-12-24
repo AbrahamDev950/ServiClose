@@ -44,6 +44,10 @@ public class CategoriaServicio : ICategoriaServicio
     public async Task<CategoriaDto> ObtenerCategoriaPorId(int id)
     {
         var categoria = await ObtenerOLanzar(id);
+            //
+            // .Include(c => c.NegocioCategorias)
+            // .ThenInclude(nc => nc.Negocio)
+
         return _categoriaMapper.ToDto(categoria);
     }
 
@@ -167,4 +171,5 @@ public class CategoriaServicio : ICategoriaServicio
 
         return valor.Trim();
     }
+    
 }

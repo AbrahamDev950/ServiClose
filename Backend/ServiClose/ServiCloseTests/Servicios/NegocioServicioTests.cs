@@ -149,6 +149,31 @@ public class NegocioServicioTests
         Assert.AreEqual("4771234567", guardado.Telefono);
     }
 
+    [TestMethod]
+    public async Task CrearNegocio_ConCategoria_DevuelveCategoriaYDatosDelNegocio()
+    {
+        var categoria = new Categoria { Nombre = "Restaurantes" };
+        _context.Categorias.Add(categoria);
+        await _context.SaveChangesAsync();
+
+        var dto = DtoCreacion(
+            "Tacos Juan",
+            "Deliciosos tacos",
+            "juan@correo.com",
+            "4771234567");
+        dto.CategoriaIds = [categoria.Id];
+
+        var resultado = await _servicio.CrearNegocio(dto);
+
+        Assert.AreEqual("Tacos Juan", resultado.Nombre);
+        Assert.AreEqual("Deliciosos tacos", resultado.Descripcion);
+        Assert.AreEqual("juan@correo.com", resultado.Email);
+        Assert.AreEqual("4771234567", resultado.Telefono);
+        Assert.HasCount(1, resultado.Categorias);
+        Assert.AreEqual(categoria.Id, resultado.Categorias[0].Id);
+        Assert.AreEqual("Restaurantes", resultado.Categorias[0].Nombre);
+    }
+
     /// <summary>
     /// Verifica que el método CrearNegocio del servicio lanza una excepción ArgumentException cuando los datos son inválidos.
     /// </summary>

@@ -15,4 +15,5 @@ public class NegocioDto
     public bool Activo { get; set; } = true;
     public DateTimeOffset FechaCreacion { get; set; }
     public DateTimeOffset? FechaActualizacion { get; set; }
+    public List<CategoriaNegocioDto> Categorias { get; set; } = new();
 }

@@ -11,14 +11,18 @@ namespace ServiClose.Mappers;
 public partial class NegocioMapper
 {
     // Entidad -> DTO de lectura
-    [MapperIgnoreSource(nameof(Negocio.NegocioCategorias))]
     [MapperIgnoreSource(nameof(Negocio.CoverImagenKey))]
+    [MapProperty(
+        nameof(Negocio.NegocioCategorias),
+        nameof(NegocioDto.Categorias)
+    )]
     public partial NegocioDto ToDto(Negocio source);
     // Lista de entidades -> Lista de DTOs
     public partial List<NegocioDto> ToDto(List<Negocio> source);
 
     // DTO de creación -> Entidad
     [MapperIgnoreSource(nameof(CreacionNegocioDto.CoverImagen))]
+    [MapperIgnoreSource(nameof(CreacionNegocioDto.CategoriaIds))]
     [MapperIgnoreTarget(nameof(Negocio.Id))]
     [MapperIgnoreTarget(nameof(Negocio.NegocioCategorias))]
     [MapperIgnoreTarget(nameof(Negocio.Activo))]
@@ -44,4 +48,13 @@ public partial class NegocioMapper
     [MapperIgnoreTarget(nameof(Negocio.FechaActualizacion))]
     [MapperIgnoreTarget(nameof(Negocio.CoverImagenKey))]
     public partial void UpdateEntity(PatchNegocioDto source, Negocio target);
+
+    [MapperIgnoreSource(nameof(NegocioCategoria.NegocioId))]
+    [MapperIgnoreSource(nameof(NegocioCategoria.Negocio))]
+    [MapperIgnoreSource(nameof(NegocioCategoria.CategoriaId))]
+    [MapProperty(nameof(@NegocioCategoria.Categoria.Id), nameof(CategoriaNegocioDto.Id))]
+    [MapProperty(nameof(@NegocioCategoria.Categoria.Nombre), nameof(CategoriaNegocioDto.Nombre))]
+    public partial CategoriaNegocioDto ToCategoriaDto(NegocioCategoria source);
+
+    public partial IQueryable<NegocioDto> ProjectToDto(IQueryable<Negocio> source);
 }

@@ -85,14 +85,22 @@ public class NegocioMapperTests
             CoverImagenUrl = "https://example.com/cover.jpg",
             FechaCreacion = DateTimeOffset.UtcNow,
             FechaActualizacion = DateTimeOffset.UtcNow.AddDays(-1),
-            NegocioCategorias = new List<NegocioCategoria> { new() }
+            NegocioCategorias = new List<NegocioCategoria>
+            {
+                new()
+                {
+                    Categoria = new Categoria { Id = 7, Nombre = "Hogar" }
+                }
+            }
         };
     
         var dto = _mapper.ToDto(negocio);
     
         Assert.AreEqual(1, dto.Id);
         Assert.AreEqual("Limpieza", dto.Nombre);
-        Assert.HasCount(1, negocio.NegocioCategorias);
+        Assert.HasCount(1, dto.Categorias);
+        Assert.AreEqual(7, dto.Categorias[0].Id);
+        Assert.AreEqual("Hogar", dto.Categorias[0].Nombre);
     }
     
     /// <summary>

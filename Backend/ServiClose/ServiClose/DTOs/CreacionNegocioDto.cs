@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc;
+using ServiClose.Helpers;
 
 namespace ServiClose.DTOs;
 
@@ -31,4 +33,7 @@ public class CreacionNegocioDto
     public IFormFile? CoverImagen { get; set; }
     public string? Website { get; set; }
     
+    [ModelBinder(binderType: typeof(TypeBinder))]
+    public List<int> CategoriaIds { get; set; } = new();
+
 }

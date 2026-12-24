@@ -1,5 +1,4 @@
 using ServiClose;
-using ServiClose.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 var startup = new Startup(builder.Configuration);

@@ -32,9 +32,9 @@ public class Startup
             options.AddPolicy("FrontendPolicy", policy =>
             {
                 policy
-                    .WithOrigins("http://localhost:5173")
-                    .AllowAnyHeader()
-                    .AllowAnyMethod();
+                    .WithOrigins(
+                        "http://localhost:5173",
+                        "https://serviclose.abrahamrahe9401.workers.dev" );
             });
         });
         // Configuración de R2Settings a partir del archivo de configuración

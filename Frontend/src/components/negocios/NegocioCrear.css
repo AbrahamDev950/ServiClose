@@ -1,0 +1,81 @@
+.crear-ancho {
+  width: min(760px, 100% - 32px);
+  margin: 28px auto 56px;
+}
+
+.crear-volver {
+  display: inline-block;
+  margin-bottom: 16px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.crear-panel {
+  padding: clamp(20px, 4vw, 40px);
+  border: 1px solid #dfe6dc;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.crear-etiqueta {
+  margin-bottom: 8px;
+  color: #24684e;
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.crear-panel h1 { margin-bottom: 8px; }
+.crear-intro { margin-bottom: 24px; color: #5c6b63; }
+
+.crear-formulario { display: grid; gap: 18px; }
+.crear-formulario > label, .crear-campos-dobles > label {
+  display: grid;
+  gap: 7px;
+  font-weight: 650;
+}
+
+.crear-formulario input:not([type="checkbox"]), .crear-formulario textarea {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #b9c7bc;
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.crear-formulario textarea { resize: vertical; }
+.crear-formulario input:focus-visible, .crear-formulario textarea:focus-visible {
+  outline: 2px solid #24684e;
+  outline-offset: 2px;
+}
+
+.crear-campos-dobles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.crear-opcional { color: #68776e; font-size: 0.85rem; font-weight: 400; }
+.crear-categorias { margin: 0; padding: 14px; border: 1px solid #dfe6dc; border-radius: 10px; }
+.crear-categorias legend { padding: 0 6px; font-weight: 700; }
+.crear-lista-categorias { display: flex; flex-wrap: wrap; gap: 10px; }
+.crear-categoria { display: flex; align-items: center; gap: 7px; }
+.crear-categoria input { accent-color: #24684e; }
+
+.crear-enviar {
+  justify-self: start;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: #24684e;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.crear-enviar:hover:not(:disabled) { background: #1b503c; }
+.crear-enviar:disabled { cursor: not-allowed; opacity: 0.6; }
+.crear-error { margin: 12px 0; color: #a12a1f; }
+
+@media (max-width: 600px) {
+  .crear-campos-dobles { grid-template-columns: 1fr; }
+}

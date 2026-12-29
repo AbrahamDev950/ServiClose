@@ -1,10 +1,11 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { obtenerCategorias } from './services/categoriaService'
 import type { Categoria } from './types/categoria'
 import { obtenerNegocios } from './services/negocioService'
 import type { Negocio } from './types/negocio'
 import NegocioCard from './components/negocios/NegocioCard'
+import NegocioCrear from './components/negocios/NegocioCrear'
 import NegocioDetalle from './components/negocios/NegocioDetalle'
 import './App.css'
 
@@ -13,16 +14,19 @@ function Inicio() {
     const [negocios, setNegocios] = useState<Negocio[]>([])
     const [errorNegocios, setErrorNegocios] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
+    const [cargando, setCargando] = useState(true)
     const [texto, setTexto] = useState('')
     const [seleccionada, setSeleccionada] = useState<Categoria['id'] | null>(null)
 
     useEffect(() => {
-        obtenerCategorias()
-            .then(setCategorias)
-            .catch((error: Error) => setError(error.message))
-        obtenerNegocios()
-            .then(setNegocios)
-            .catch((error: Error) => setErrorNegocios(error.message))
+        Promise.all([
+            obtenerCategorias()
+                .then(setCategorias)
+                .catch((error: Error) => setError(error.message)),
+            obtenerNegocios()
+                .then(setNegocios)
+                .catch((error: Error) => setErrorNegocios(error.message)),
+        ]).finally(() => setCargando(false))
     }, [])
 
     const busqueda = texto.trim().toLowerCase()
@@ -40,7 +44,10 @@ function Inicio() {
     return (
         <>
             <header className="encabezado">
-                <div className="ancho">ServiClose</div>
+                <div className="ancho encabezado-contenido">
+                    <Link to="/" className="marca">ServiClose</Link>
+                    <Link to="/negocios/nuevo" className="boton-agregar">Agregar negocio</Link>
+                </div>
             </header>
 
             <main className="ancho">
@@ -58,40 +65,49 @@ function Inicio() {
                     />
                 </section>
 
-                {error && <p className="error">Error: {error}</p>}
-                <div className="filtros">
-                    <button
-                        type="button"
-                        aria-pressed={seleccionada === null}
-                        onClick={() => setSeleccionada(null)}
-                    >
-                        Todos
-                    </button>
-                    {categorias.map((categoria) => (
-                        <button
-                            type="button"
-                            key={categoria.id}
-                            aria-pressed={seleccionada === categoria.id}
-                            onClick={() => setSeleccionada(categoria.id)}
-                        >
-                            {categoria.nombre}
-                        </button>
-                    ))}
-                </div>
-
-                <div className="resultados">
-                    <section>
-                        <h2>Servicios cerca de ti</h2>
-                        <p className="conteo">{visibles.length} resultados</p>
-                        {errorNegocios && <p className="error">Error: {errorNegocios}</p>}
-                        <div className="lista">
-                            {visibles.map((negocio) => (
-                                <NegocioCard key={negocio.id} negocio={negocio} />
+                {cargando ? (
+                    <section className="carga-inicial" role="status" aria-live="polite">
+                        <span className="carga-spinner" aria-hidden="true" />
+                        <h2>Cargando servicios...</h2>
+                        <p>El servidor puede tardar unos segundos en iniciar.</p>
+                    </section>
+                ) : (
+                    <>
+                        {error && <p className="error">Error: {error}</p>}
+                        <div className="filtros">
+                            <button
+                                type="button"
+                                aria-pressed={seleccionada === null}
+                                onClick={() => setSeleccionada(null)}
+                            >
+                                Todos
+                            </button>
+                            {categorias.map((categoria) => (
+                                <button
+                                    type="button"
+                                    key={categoria.id}
+                                    aria-pressed={seleccionada === categoria.id}
+                                    onClick={() => setSeleccionada(categoria.id)}
+                                >
+                                    {categoria.nombre}
+                                </button>
                             ))}
                         </div>
-                    </section>
-                    
-                </div>
+
+                        <div className="resultados">
+                            <section>
+                                <h2>Servicios cerca de ti</h2>
+                                <p className="conteo">{visibles.length} resultados</p>
+                                {errorNegocios && <p className="error">Error: {errorNegocios}</p>}
+                                <div className="lista">
+                                    {visibles.map((negocio) => (
+                                        <NegocioCard key={negocio.id} negocio={negocio} />
+                                    ))}
+                                </div>
+                            </section>
+                        </div>
+                    </>
+                )}
             </main>
         </>
     )
@@ -101,6 +117,7 @@ function App() {
     return (
         <Routes>
             <Route path="/" element={<Inicio />} />
+            <Route path="/negocios/nuevo" element={<NegocioCrear />} />
             <Route path="/negocios" element={<h1>Negocios</h1>} />
             <Route path="/categorias/:id" element={<h1>Categoría</h1>} />
             <Route path="/negocios/:id" element={<NegocioDetalle />} />

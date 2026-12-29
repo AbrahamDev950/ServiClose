@@ -5,6 +5,7 @@ import type { Categoria } from './types/categoria'
 import { obtenerNegocios } from './services/negocioService'
 import type { Negocio } from './types/negocio'
 import NegocioCard from './components/negocios/NegocioCard'
+import NegocioDetalle from './components/negocios/NegocioDetalle'
 import './App.css'
 
 function Inicio() {
@@ -84,8 +85,8 @@ function Inicio() {
                         <p className="conteo">{visibles.length} resultados</p>
                         {errorNegocios && <p className="error">Error: {errorNegocios}</p>}
                         <div className="lista">
-                            {visibles.map((negocio, i) => (
-                                <NegocioCard key={negocio.id} negocio={negocio} numero={i + 1} />
+                            {visibles.map((negocio) => (
+                                <NegocioCard key={negocio.id} negocio={negocio} />
                             ))}
                         </div>
                     </section>
@@ -102,7 +103,7 @@ function App() {
             <Route path="/" element={<Inicio />} />
             <Route path="/negocios" element={<h1>Negocios</h1>} />
             <Route path="/categorias/:id" element={<h1>Categoría</h1>} />
-            <Route path="/negocios/:id" element={<h1>Detalle del negocio</h1>} />
+            <Route path="/negocios/:id" element={<NegocioDetalle />} />
             <Route path="*" element={<h1>Página no encontrada</h1>} />
         </Routes>
     )

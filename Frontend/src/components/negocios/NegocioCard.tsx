@@ -4,10 +4,9 @@ import './NegocioCard.css'
 
 interface Props {
     negocio: Negocio
-    numero: number
 }
 
-function NegocioCard({ negocio, numero }: Props) {
+function NegocioCard({ negocio}: Props) {
     return (
         <Link to={`/negocios/${negocio.id}`} className="negocio-card">
             {negocio.coverImagenUrl ? (
@@ -19,9 +18,7 @@ function NegocioCard({ negocio, numero }: Props) {
             )}
 
             <div className="negocio-card-contenido">
-                <h3>
-                    {negocio.nombre} <span className="negocio-card-numero">{numero}</span>
-                </h3>
+                <h3>{negocio.nombre}</h3>
                 <p className="negocio-card-categorias">
                     {negocio.categorias.map((categoria) => categoria.nombre).join(', ')}
                 </p>

@@ -186,7 +186,7 @@ public class NegocioServicio : INegocioServicio
     /// <exception cref="ConflictException"></exception>
     private async Task ValidarNombreUnico(string nombre, int? idExcluir = null)
     {
-        if (!Regex.IsMatch(nombre, @"^[\p{L}\p{N}\s.'&-]+$") || nombre.Length < 1 || nombre.Length > 100)
+        if (!Regex.IsMatch(nombre, @"^[\p{L}\p{N}\s.',&-]+$") || nombre.Length < 1 || nombre.Length > 100)
             throw new ArgumentException("El nombre del negocio contiene caracteres no permitidos.");
 
         if (await _context.Negocios.AnyAsync(n => n.Nombre == nombre && (idExcluir == null || n.Id != idExcluir)))
@@ -230,8 +230,12 @@ public class NegocioServicio : INegocioServicio
     // No permitir dobles espacios consecutivos, ni espacios al inicio o al final
     private async Task ValidarDescripcion(string descripcion)
     {
-        if (!Regex.IsMatch(descripcion, @"^[\p{L}\p{N}\s.'&-]+$") || Regex.IsMatch(descripcion, @"\s{2,}") || descripcion.StartsWith(' ') || descripcion.EndsWith(' ')
-            || descripcion.Length < 10 || descripcion.Length > 500)
+        if (!Regex.IsMatch(descripcion, @"^[\p{L}\p{N}\s.',&-]+$") ||
+            Regex.IsMatch(descripcion, @"\s{2,}") ||
+            descripcion.StartsWith(' ') || 
+            descripcion.EndsWith(' ') ||
+            descripcion.Length < 10 ||
+            descripcion.Length > 500)
             throw new ArgumentException("La descripción del negocio contiene caracteres no permitidos.");
     }
     

@@ -34,7 +34,9 @@ public class Startup
                 policy
                     .WithOrigins(
                         "http://localhost:5173",
-                        "https://serviclose.abrahamrahe9401.workers.dev" );
+                        "https://serviclose.abrahamrahe9401.workers.dev")
+                    .WithMethods("GET", "POST", "PUT", "PATCH", "DELETE")
+                    .AllowAnyHeader();
             });
         });
         // Configuración de R2Settings a partir del archivo de configuración

@@ -7,6 +7,8 @@ import type { Negocio } from './types/negocio'
 import NegocioCard from './components/negocios/NegocioCard'
 import NegocioCrear from './components/negocios/NegocioCrear'
 import NegocioDetalle from './components/negocios/NegocioDetalle'
+import NegociosAdministrar from './components/negocios/NegociosAdministrar'
+import CategoriasAdministrar from './components/categorias/CategoriasAdministrar'
 import './App.css'
 
 function Inicio() {
@@ -46,7 +48,13 @@ function Inicio() {
             <header className="encabezado">
                 <div className="ancho encabezado-contenido">
                     <Link to="/" className="marca">ServiClose</Link>
-                    <Link to="/negocios/nuevo" className="boton-agregar">Agregar negocio</Link>
+                    <details className="menu-funciones">
+                        <summary>Funciones</summary>
+                        <nav className="menu-funciones-opciones" aria-label="Funciones">
+                            <Link to="/negocios/administrar">Administrar negocios</Link>
+                            <Link to="/categorias/administrar">Administrar categorías</Link>
+                        </nav>
+                    </details>
                 </div>
             </header>
 
@@ -118,6 +126,8 @@ function App() {
         <Routes>
             <Route path="/" element={<Inicio />} />
             <Route path="/negocios/nuevo" element={<NegocioCrear />} />
+            <Route path="/negocios/administrar" element={<NegociosAdministrar />} />
+            <Route path="/categorias/administrar" element={<CategoriasAdministrar />} />
             <Route path="/negocios" element={<h1>Negocios</h1>} />
             <Route path="/categorias/:id" element={<h1>Categoría</h1>} />
             <Route path="/negocios/:id" element={<NegocioDetalle />} />

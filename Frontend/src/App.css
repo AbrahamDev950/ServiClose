@@ -12,6 +12,49 @@ body { background: #f8faf6; color: #16382e; }
 
 .encabezado-contenido { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .marca { color: inherit; text-decoration: none; }
+.menu-funciones { position: relative; font-size: 0.95rem; font-weight: 600; }
+.menu-funciones summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #24684e;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+}
+.menu-funciones summary::-webkit-details-marker { display: none; }
+.menu-funciones summary::after {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  content: "";
+  transform: translateY(-2px) rotate(45deg);
+}
+.menu-funciones[open] summary, .menu-funciones summary:hover { background: #1b503c; }
+.menu-funciones-opciones {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid #dfe6dc;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px #16382e1c;
+}
+.menu-funciones-opciones a {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: #16382e;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.menu-funciones-opciones a:hover, .menu-funciones-opciones a:focus-visible { background: #f0f5ed; }
 .boton-agregar {
   padding: 10px 16px;
   border-radius: 10px;

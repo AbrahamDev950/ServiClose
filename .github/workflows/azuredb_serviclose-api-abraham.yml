@@ -47,9 +47,9 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: .net-app
-      
+
       - name: Login to Azure
-        uses: azure/login@v2
+        uses: azure/login@a457da9ea143d694b1b9c7c869ebb04ebe844ef5 # v2.3.0
         with:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_642ED5264A574C6AB2E79C3C08086B14 }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_3501F81D41DC4416BC0AA8BFD6C6EF21 }}
@@ -57,7 +57,7 @@ jobs:
 
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
-        uses: azure/webapps-deploy@v3
+        uses: azure/webapps-deploy@02a81bead70021f5284939794bcec79c271ab383 # v3.0.8
         with:
           app-name: 'serviclose-api-abraham'
           slot-name: 'Production'

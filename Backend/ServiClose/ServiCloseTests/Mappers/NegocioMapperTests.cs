@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Http;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
+using ServiClose.DTOs.Negocio;
 using ServiClose.Entidades;
 using ServiClose.Mappers;
 

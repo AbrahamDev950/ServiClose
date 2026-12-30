@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Data;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Negocio;
 using ServiClose.Entidades;
 using ServiClose.Excepciones;
 using ServiClose.Mappers;
@@ -101,12 +101,16 @@ public class NegocioServicio : INegocioServicio
         await ValidarTelefonoUnico(requestActualizarDto.Telefono.Trim(), id);
         await ValidarDescripcion(requestActualizarDto.Descripcion.Trim());
 
+        if (requestActualizarDto.CategoriaIds is null || requestActualizarDto.CategoriaIds.Count == 0)
+            throw new ArgumentException("Debe seleccionar al menos una categoría.");
+
         var claveAnterior = negocio.CoverImagenKey;
 
         _negocioMapper.UpdateEntity(requestActualizarDto, negocio);
         RecortarCampos(negocio);
         negocio.FechaActualizacion = DateTime.UtcNow;
 
+        await AsignarCategorias(negocio, requestActualizarDto.CategoriaIds);
         await AsignarCover(negocio, requestActualizarDto.CoverImagenUrl);
         await GuardarConCover(negocio, claveAnterior);
 
@@ -169,7 +173,10 @@ public class NegocioServicio : INegocioServicio
     /// <returns></returns>
     /// <exception cref="NotFoundException"></exception>
     private async Task<Negocio> ObtenerOLanzar(int id) =>
-        await _context.Negocios.FindAsync(id)
+        await _context.Negocios
+            .Include(n => n.NegocioCategorias)
+            .ThenInclude(nc => nc.Categoria)
+            .FirstOrDefaultAsync(n => n.Id == id)
         ?? throw new NotFoundException($"No se encontró el negocio con Id {id}.");
 
     private async Task<NegocioDto> ObtenerDtoOLanzar(int id) =>
@@ -263,13 +270,16 @@ public class NegocioServicio : INegocioServicio
         if (categorias.Count != idsUnicos.Count)
             throw new NotFoundException("Una o varias categorías no existen o están inactivas.");
 
-        negocio.NegocioCategorias = categorias
-            .Select(c => new NegocioCategoria
+        negocio.NegocioCategorias.Clear();
+
+        foreach (var categoria in categorias)
+        {
+            negocio.NegocioCategorias.Add(new NegocioCategoria
             {
-                CategoriaId = c.Id,
-                Categoria = c
-            })
-            .ToList();
+                CategoriaId = categoria.Id,
+                Categoria = categoria
+            });
+        }
     }
 
 // ----- Imágenes -----

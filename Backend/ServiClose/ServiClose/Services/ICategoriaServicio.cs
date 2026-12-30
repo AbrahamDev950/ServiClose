@@ -1,4 +1,5 @@
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
+using ServiClose.DTOs.Negocio;
 
 namespace ServiClose.Services;
 

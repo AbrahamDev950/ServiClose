@@ -1,5 +1,6 @@
 using Riok.Mapperly.Abstractions;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
+using ServiClose.DTOs.Negocio;
 using ServiClose.Entidades;
 
 namespace ServiClose.Mappers;
@@ -36,6 +37,7 @@ public partial class NegocioMapper
     // Actualizar una entidad ya existente (rastreada por EF)
     [MapperIgnoreTarget(nameof(Negocio.Id))]
     [MapperIgnoreTarget(nameof(Negocio.NegocioCategorias))]
+    [MapperIgnoreSource(nameof(ActualizarNegocioDto.CategoriaIds))]
     [MapperIgnoreTarget(nameof(Negocio.FechaCreacion))]
     [MapperIgnoreTarget(nameof(Negocio.FechaActualizacion))]
     [MapperIgnoreTarget(nameof(Negocio.CoverImagenKey))]

@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
 using ServiClose.Services;
 
 namespace ServiClose.Controllers;

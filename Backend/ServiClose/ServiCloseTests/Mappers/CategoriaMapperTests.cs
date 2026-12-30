@@ -1,4 +1,4 @@
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
 using ServiClose.Entidades;
 using ServiClose.Mappers;
 

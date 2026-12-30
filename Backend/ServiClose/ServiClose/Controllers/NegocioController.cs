@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
+using ServiClose.DTOs.Negocio;
 using ServiClose.Services;
 
 namespace ServiClose.Controllers;
@@ -60,10 +61,10 @@ public class NegocioController : ControllerBase
     /// <param name="requestActualizarDto"></param>
     /// <returns></returns>
     [HttpPut("{id}")]
-    public async Task<ActionResult<NegocioDto>> ActualizarNegocio(int id, [FromForm] ActualizarNegocioDto requestActualizarDto)
+    public async Task<ActionResult> ActualizarNegocio(int id, [FromForm] ActualizarNegocioDto requestActualizarDto)
     {
-        var negocioActualizado = await _negocioServicio.ActualizarNegocio(id, requestActualizarDto);
-        return Ok(negocioActualizado);
+        await _negocioServicio.ActualizarNegocio(id, requestActualizarDto);
+        return NoContent();
     }
 
     /// <summary>
@@ -73,10 +74,10 @@ public class NegocioController : ControllerBase
     /// <param name="requestPatchDto"></param>
     /// <returns></returns>
     [HttpPatch("{id}")]
-    public async Task<ActionResult<NegocioDto>> ParchearNegocio(int id, [FromForm] PatchNegocioDto requestPatchDto)
+    public async Task<ActionResult> ParchearNegocio(int id, [FromForm] PatchNegocioDto requestPatchDto)
     {
-        var negocioParcheado = await _negocioServicio.ParchearNegocio(id, requestPatchDto);
-        return Ok(negocioParcheado);
+        await _negocioServicio.ParchearNegocio(id, requestPatchDto);
+        return NoContent();
     }
     
     /// <summary>

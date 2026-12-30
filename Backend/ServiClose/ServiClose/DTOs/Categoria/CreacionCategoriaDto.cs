@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using ServiClose.Validaciones;
 
-namespace ServiClose.DTOs;
+namespace ServiClose.DTOs.Categoria;
 
 /// <summary>
 /// Representa un Data Transfer Object (DTO) para la creación de una nueva categoría de negocio.

@@ -1,4 +1,6 @@
-namespace ServiClose.DTOs;
+using ServiClose.DTOs.Negocio;
+
+namespace ServiClose.DTOs.Categoria;
 
 /// <summary>
 /// Representa una categoría con los negocios asociados.

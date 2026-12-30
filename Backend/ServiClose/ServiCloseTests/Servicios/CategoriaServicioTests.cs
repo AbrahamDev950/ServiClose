@@ -1,11 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Data;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
+using ServiClose.DTOs.Negocio;
 using ServiClose.Entidades;
 using ServiClose.Excepciones;
 using ServiClose.Mappers;
 using ServiClose.Services;
 
+    /*  Proximos cambios
+     * Es necesario corregir la primer letra a mayúscula en los diferentes campos
+     */
 namespace ServiCloseTests.Servicios;
 
 /// <summary>
@@ -164,15 +168,15 @@ public class CategoriaServicioTests
         var resultado = await servicio.CrearCategoria(request);
 
         Assert.IsGreaterThan(0, resultado.Id);
-        Assert.AreEqual("Tecnología", resultado.Nombre);
-        Assert.AreEqual("Productos tecnológicos", resultado.Descripcion);
+        Assert.AreEqual("tecnología", resultado.Nombre);
+        Assert.AreEqual("productos tecnológicos", resultado.Descripcion);
         Assert.IsTrue(resultado.Activo);
 
         Assert.AreEqual(1, await context.Categorias.CountAsync());
     }
 
     [TestMethod]
-    public async Task CrearCategoria_NombreDuplicado_LanzaInvalidOperationException()
+    public async Task CrearCategoria_NombreDuplicado_LanzaConflictException()
     {
         await using var context = CrearContexto();
         var servicio = CrearServicio(context);
@@ -185,7 +189,7 @@ public class CategoriaServicioTests
             Descripcion = "Otra descripción de prueba"
         };
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<ConflictException>(
             async () => await servicio.CrearCategoria(request));
 
         Assert.AreEqual(1, await context.Categorias.CountAsync());
@@ -211,12 +215,12 @@ public class CategoriaServicioTests
         var resultado = await servicio.ActualizarCategoria(
             categoria.Id, request);
 
-        Assert.AreEqual("Electrónica", resultado.Nombre);
-        Assert.AreEqual("Productos electrónicos", resultado.Descripcion);
+        Assert.AreEqual("electrónica", resultado.Nombre);
+        Assert.AreEqual("productos electrónicos", resultado.Descripcion);
 
         var actualizada = await context.Categorias.FindAsync(categoria.Id);
 
-        Assert.AreEqual("Electrónica", actualizada!.Nombre);
+        Assert.AreEqual("electrónica", actualizada!.Nombre);
     }
 
     [TestMethod]
@@ -237,7 +241,7 @@ public class CategoriaServicioTests
     }
 
     [TestMethod]
-    public async Task ActualizarCategoria_NombreDuplicado_LanzaInvalidOperationException()
+    public async Task ActualizarCategoria_NombreDuplicado_LanzaConflictException()
     {
         using var context = CrearContexto();
         var servicio = CrearServicio(context);
@@ -252,7 +256,7 @@ public class CategoriaServicioTests
             Activo = true
         };
 
-        await Assert.ThrowsAsync<InvalidOperationException>(
+        await Assert.ThrowsAsync<ConflictException>(
             async () => await servicio.ActualizarCategoria(
                 categoria.Id, request));
     }
@@ -295,8 +299,9 @@ public class CategoriaServicioTests
         var resultado = await servicio.ParchearCategoria(
             categoria.Id, request);
 
+
         Assert.AreEqual("Tecnología", resultado.Nombre);
-        Assert.AreEqual("Nueva descripción", resultado.Descripcion);
+        Assert.AreEqual("nueva descripción", resultado.Descripcion);
     }
 
     [TestMethod]

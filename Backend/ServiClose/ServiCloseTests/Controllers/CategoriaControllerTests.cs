@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ServiClose.Controllers;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
 using ServiClose.Excepciones;
 using ServiClose.Services;
 
@@ -60,9 +60,12 @@ public class CategoriaControllerTests
     [TestMethod]
     public async Task ObtenerCategoriaPorId_CuandoNoExiste_DevuelveNotFound()
     {
-        // Arrange
-        _servicioMock.Setup(s => s.ObtenerCategoriaPorId(99))
-                     .ReturnsAsync((CategoriaDetalleDto?)null);
+        IEnumerable<CategoriaDto> categorias = new List<CategoriaDto>
+        {
+            new() { Id = 1, Nombre = "Comida", Descripcion = "Categoría de comida", Activo = true },
+            new() { Id = 2, Nombre = "Bebidas", Descripcion = "Categoría de bebidas", Activo = false }
+        };
+        _servicioMock.Setup(s => s.ObtenerTodas()).ReturnsAsync(categorias);
 
         // Act
         var resultado = await _controller.ObtenerCategoriaPorId(99);

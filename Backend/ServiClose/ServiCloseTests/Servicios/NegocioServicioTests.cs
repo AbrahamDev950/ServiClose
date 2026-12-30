@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Moq;
 using ServiClose.Data;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Negocio;
 using ServiClose.Entidades;
 using ServiClose.Excepciones;
 using ServiClose.Mappers;
@@ -284,18 +284,53 @@ public class NegocioServicioTests
     public async Task ActualizarNegocio_ImagenNueva_BorraLaAnterior()
     {
         var negocio = await SembrarNegocio(1);
+        var categoria = await SembrarCategoria();
         var dto = new ActualizarNegocioDto
         {
             Nombre = "Nuevo nombre",
             Email = "nuevo@correo.com",
             Descripcion = "Nueva descripción",
             Telefono = "4779999999",
-            CoverImagenUrl = CrearJpeg()
+            CoverImagenUrl = CrearJpeg(),
+            CategoriaIds = [categoria.Id]
         };
 
         await _servicio.ActualizarNegocio(negocio.Id, dto);
 
         _storage.Verify(s => s.DeleteAsync(ClaveAnterior), Times.Once);
+    }
+
+    [TestMethod]
+    public async Task ActualizarNegocio_ReemplazaCategorias()
+    {
+        var negocio = await SembrarNegocio(1);
+        var categoriaAnterior = new Categoria { Nombre = "Anterior" };
+        var categoriaNueva = new Categoria { Nombre = "Nueva" };
+        _context.Categorias.AddRange(categoriaAnterior, categoriaNueva);
+        await _context.SaveChangesAsync();
+
+        _context.NegocioCategorias.Add(new NegocioCategoria
+        {
+            NegocioId = negocio.Id,
+            CategoriaId = categoriaAnterior.Id
+        });
+        await _context.SaveChangesAsync();
+        _context.ChangeTracker.Clear();
+
+        var dto = new ActualizarNegocioDto
+        {
+            Nombre = "Nuevo nombre",
+            Email = "nuevo@correo.com",
+            Descripcion = "Nueva descripción",
+            Telefono = "4779999999",
+            CategoriaIds = [categoriaNueva.Id]
+        };
+
+        var resultado = await _servicio.ActualizarNegocio(negocio.Id, dto);
+
+        CollectionAssert.AreEqual(
+            new[] { categoriaNueva.Id },
+            resultado.Categorias.Select(c => c.Id).ToArray());
     }
 
     [TestMethod]

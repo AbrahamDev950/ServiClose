@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ServiClose.DTOs;
+namespace ServiClose.DTOs.Categoria;
 
 /// <summary>
 /// Representa un DTO para "Categoría" de negocio.

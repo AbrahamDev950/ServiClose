@@ -1,5 +1,5 @@
 using Riok.Mapperly.Abstractions;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
 using ServiClose.Entidades;
 
 namespace ServiClose.Mappers;

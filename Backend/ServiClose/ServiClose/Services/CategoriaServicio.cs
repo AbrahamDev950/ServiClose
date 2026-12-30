@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Data;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
+using ServiClose.DTOs.Negocio;
 using ServiClose.Entidades;
 using ServiClose.Excepciones;
 using ServiClose.Mappers;

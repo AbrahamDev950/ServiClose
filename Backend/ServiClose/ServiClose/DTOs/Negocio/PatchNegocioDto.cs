@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace ServiClose.DTOs;
+namespace ServiClose.DTOs.Negocio;
 
 /// <summary>
 /// DTO para parchear un negocio existente. Permite actualizar parcialmente los campos de un negocio.
@@ -12,12 +12,13 @@ public class PatchNegocioDto
         ErrorMessage = "El nombre no puede tener espacios al inicio, al final ni espacios consecutivos.")]
     public string? Nombre { get; set; }
     [StringLength(500, MinimumLength = 1, ErrorMessage = "La descripción del negocio debe tener entre 1 y 500 caracteres.")]
-    [RegularExpression(@"^\S+(?: \S+)*$",
-        ErrorMessage = "La descripción no puede tener espacios al inicio, al final ni espacios consecutivos.")]
+    [RegularExpression(@"^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+(?: [A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+)*$",
+        ErrorMessage = "La descripción del negocio debe tener entre 1 y 500 caracteres.")]
     public string? Descripcion { get; set; }
-    [EmailAddress(ErrorMessage = "El correo electrónico no es válido.")]
+    [RegularExpression(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
+        ErrorMessage = "El correo electrónico no es válido.")]
     public string? Email { get; set; }
-    [RegularExpression(@"^\+?\d{1,3}?[- .]?\(?\d{1,4}?\)?[- .]?\d{1,4}[- .]?\d{1,9}$",
+    [RegularExpression(@"^\+?(?=(?:\D*\d){7,15}\D*$)[\d\s().-]+$",
         ErrorMessage = "El número de teléfono no es válido.")]
     public string? Telefono { get; set; }
     public bool? Activo { get; set; }

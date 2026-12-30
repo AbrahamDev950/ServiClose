@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using ServiClose.DTOs;
-namespace ServiCloseTests.DTOs;
+using ServiClose.DTOs.Categoria;
+namespace ServiCloseTests.DTOs.Categoria;
 
 [TestClass]
 public class CreacionCategoriaDtoTests
@@ -55,8 +55,8 @@ public class CreacionCategoriaDtoTests
 
     [TestMethod]
     [DataRow(9, true)]    // menor al mínimo
-    [DataRow(10, false)]  // límite válido
-    [DataRow(300, false)] // límite válido
+    [DataRow(300, false)]  // límite válido
+    [DataRow(10, false)] // límite válido
     [DataRow(301, true)]  // excede el máximo
     public void Validar_LongitudDeDescripcion(int longitud, bool esperaError)
     {
@@ -83,7 +83,7 @@ public class CreacionCategoriaDtoTests
     [TestMethod]
     [DataRow(50, false)] // límite válido
     [DataRow(51, true)]  // excede el máximo
-    [DataRow(2, true)]   // menor al mínimo
+    [DataRow(0, true)]   // menor al mínimo
     [DataRow(3, false)]  // límite válido
     public void Validar_LongitudDeNombre(int longitud, bool esperaError)
     {

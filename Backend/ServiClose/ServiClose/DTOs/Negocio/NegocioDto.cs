@@ -1,4 +1,6 @@
-namespace ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
+
+namespace ServiClose.DTOs.Negocio;
 
 /// <summary>
 /// DTO para representar un negocio. Contiene información básica sobre el negocio, incluyendo su nombre, descripción, contacto y estado.

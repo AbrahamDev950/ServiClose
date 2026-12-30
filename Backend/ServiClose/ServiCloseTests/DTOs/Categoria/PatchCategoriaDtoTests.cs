@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
-using ServiClose.DTOs;
+using ServiClose.DTOs.Categoria;
 
-namespace ServiCloseTests.DTOs;
+namespace ServiCloseTests.DTOs.Categoria;
 
 /// <summary>
 /// Clase de pruebas unitarias para el DTO PatchCategoriaDto.

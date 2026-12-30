@@ -98,7 +98,6 @@ public class Startup
 
     public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
     {
-        // Configure the HTTP request pipeline.
         if (env.IsDevelopment())
         {
             app.UseDeveloperExceptionPage();
@@ -109,12 +108,17 @@ public class Startup
                 options.RoutePrefix = "swagger";
             });
         }
-        app.UseCors("FrontendPolicy");
+
         app.UseExceptionHandler();
 
         app.UseHttpsRedirection();
+
         app.UseRouting();
+
+        app.UseCors("FrontendPolicy");
+
         app.UseAuthorization();
+
         app.UseEndpoints(endpoints =>
         {
             endpoints.MapControllers();

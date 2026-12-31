@@ -15,7 +15,7 @@ Una plataforma web para explorar comercios locales, consultar sus datos de conta
 </div>
 
 ## Demo
-
+Por favor se paciente, el servidor tarda en cargar aprox 2 min.
 **Aplicación:** [https://serviclose.abrahamrahe9401.workers.dev](https://serviclose.abrahamrahe9401.workers.dev)
 
 **API:** [https://serviclose-api-abraham.azurewebsites.net](https://serviclose-api-abraham.azurewebsites.net)

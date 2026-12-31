@@ -58,12 +58,21 @@ async function apiJsonRequest<T>(endpoint: string, method: 'POST' | 'PUT' | 'PAT
 }
 
 async function crearErrorApi(response: Response): Promise<Error> {
-    const body = await response.json().catch(() => null) as {
+    const texto = await response.text()
+    type ErrorBody = {
         detail?: string
         title?: string
         mensaje?: string
         errors?: Record<string, string[]>
-    } | null
+    }
+    let body: ErrorBody | string
+    try {
+        body = JSON.parse(texto) as ErrorBody | string
+    } catch {
+        return new Error(texto || `Error HTTP: ${response.status}`)
+    }
+    if (typeof body === 'string') return new Error(body)
+
     const validationErrors = body?.errors
         ? Object.values(body.errors).flat().join(' ')
         : null

@@ -1,9 +1,18 @@
 import { Routes, Route, Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
 import { obtenerCategorias } from './services/categoriaService'
 import type { Categoria } from './types/categoria'
 import { obtenerNegocios } from './services/negocioService'
 import type { Negocio } from './types/negocio'
+import {
+    cerrarSesionAdmin,
+    esAdministrador,
+    guardarSesionAdmin,
+    iniciarSesion,
+    obtenerSesionAdmin,
+} from './services/authService'
+import type { SesionAdmin } from './services/authService'
 import NegocioCard from './components/negocios/NegocioCard'
 import NegocioCrear from './components/negocios/NegocioCrear'
 import NegocioDetalle from './components/negocios/NegocioDetalle'
@@ -19,6 +28,11 @@ function Inicio() {
     const [cargando, setCargando] = useState(true)
     const [texto, setTexto] = useState('')
     const [seleccionada, setSeleccionada] = useState<Categoria['id'] | null>(null)
+    const [sesionAdmin, setSesionAdmin] = useState<SesionAdmin | null>(() => obtenerSesionAdmin())
+    const [email, setEmail] = useState('')
+    const [password, setPassword] = useState('')
+    const [errorLogin, setErrorLogin] = useState<string | null>(null)
+    const [iniciandoSesion, setIniciandoSesion] = useState(false)
 
     useEffect(() => {
         Promise.all([
@@ -43,17 +57,83 @@ function Inicio() {
             (seleccionada === null || negocio.categorias.some((c) => c.id === seleccionada))
     })
 
+    async function manejarLogin(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault()
+        setIniciandoSesion(true)
+        setErrorLogin(null)
+
+        try {
+            const sesion = await iniciarSesion(email, password)
+            if (!esAdministrador(sesion.token)) {
+                cerrarSesionAdmin()
+                setErrorLogin('La cuenta no tiene permisos de administrador.')
+                return
+            }
+
+            guardarSesionAdmin(sesion)
+            setSesionAdmin(sesion)
+            setEmail('')
+            setPassword('')
+        } catch (error) {
+            setErrorLogin(error instanceof Error ? error.message : 'No se pudo iniciar sesión.')
+        } finally {
+            setIniciandoSesion(false)
+        }
+    }
+
+    function manejarCerrarSesion() {
+        cerrarSesionAdmin()
+        setSesionAdmin(null)
+        setErrorLogin(null)
+    }
+
     return (
         <>
             <header className="encabezado">
                 <div className="ancho encabezado-contenido">
                     <Link to="/" className="marca">ServiClose</Link>
                     <details className="menu-funciones">
-                        <summary>Funciones</summary>
-                        <nav className="menu-funciones-opciones" aria-label="Funciones">
-                            <Link to="/negocios/administrar">Administrar negocios</Link>
-                            <Link to="/categorias/administrar">Administrar categorías</Link>
-                        </nav>
+                        <summary>{sesionAdmin ? 'Funciones' : 'Iniciar sesión'}</summary>
+                        {sesionAdmin ? (
+                            <div className="menu-funciones-opciones">
+                                <nav aria-label="Funciones">
+                                    <Link to="/negocios/administrar">Administrar negocios</Link>
+                                    <Link to="/categorias/administrar">Administrar categorías</Link>
+                                </nav>
+                                <button
+                                    type="button"
+                                    className="menu-cerrar-sesion"
+                                    onClick={manejarCerrarSesion}
+                                >
+                                    Cerrar sesión
+                                </button>
+                            </div>
+                        ) : (
+                            <form className="menu-login" onSubmit={manejarLogin}>
+                                <label htmlFor="login-email">Correo electrónico</label>
+                                <input
+                                    id="login-email"
+                                    type="email"
+                                    autoComplete="username"
+                                    required
+                                    value={email}
+                                    onChange={(event) => setEmail(event.target.value)}
+                                />
+                                <label htmlFor="login-password">Contraseña</label>
+                                <input
+                                    id="login-password"
+                                    type="password"
+                                    autoComplete="current-password"
+                                    required
+                                    value={password}
+                                    onChange={(event) => setPassword(event.target.value)}
+                                />
+                                {errorLogin && <p className="error" role="alert">{errorLogin}</p>}
+                                <button type="submit" disabled={iniciandoSesion}>
+                                    {iniciandoSesion ? 'Ingresando...' : 'Entrar'}
+                                </button>
+                            </form>
+                        )}
                     </details>
                 </div>
             </header>

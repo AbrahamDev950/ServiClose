@@ -1,24 +1,20 @@
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using ServiClose.DTOs;
-using System;
-using System.Collections.Generic;
-using System.Data;
 using System.IdentityModel.Tokens.Jwt;
-using System.Linq;
 using System.Security.Claims;
 using System.Text;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using ServiClose.Data;
 
 namespace ServiClose.Controllers
 {
+    /// <summary>
+    /// Adminisitra las cuentas de usuario y roles.
+    /// </summary>
     [ApiController]
     [Route("api/cuentas")]
     public class CuentasController : ControllerBase
@@ -40,6 +36,11 @@ namespace ServiClose.Controllers
             this.context = context;
         }
 
+        /// <summary>
+        /// Crea un nuevo usuario y devuelve un token JWT si la creación es exitosa.
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
         [HttpPost("Crear")]
         [AllowAnonymous]
         public async Task<ActionResult<UserToken>> CreateUser([FromBody] UserInfo model)
@@ -57,6 +58,11 @@ namespace ServiClose.Controllers
             }
         }
 
+        /// <summary>
+        /// Inicia sesión con un usuario existente y devuelve un token JWT si las credenciales son válidas.
+        /// </summary>
+        /// <param name="model"></param>
+        /// <returns></returns>
         [HttpPost("Login")]
         [AllowAnonymous]
         public async Task<ActionResult<UserToken>> Login([FromBody] UserInfo model)
@@ -64,7 +70,7 @@ namespace ServiClose.Controllers
             var identityUser = await _userManager.FindByEmailAsync(model.Email);
             if (identityUser is null)
             {
-                return BadRequest("Invalid login attempt");
+                return BadRequest("Login inválido");
             }
 
             var resultado = await _signInManager.CheckPasswordSignInAsync(
@@ -78,10 +84,16 @@ namespace ServiClose.Controllers
             }
 
             return resultado.IsLockedOut
-                ? StatusCode(423, "Account is temporarily locked")
-                : BadRequest("Invalid login attempt");
+                ? StatusCode(423, "Cuenta temporalmente bloqueada.")
+                : BadRequest("Login inválido");
         }
 
+        
+        /// <summary>
+        /// Renueva el token JWT para el usuario autenticado. Requiere que el usuario esté autenticado con un token válido.
+        /// Devuelve un nuevo token JWT con una nueva fecha de expiración.
+        /// </summary>
+        /// <returns></returns>
         [HttpPost("RenovarToken")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
         public async Task<ActionResult<UserToken>> Renovar()
@@ -101,6 +113,13 @@ namespace ServiClose.Controllers
             return await ConstruirToken(userInfo);
         }
 
+        
+        /// <summary>
+        /// Construye un token JWT para el usuario autenticado. Incluye los claims del usuario y sus roles.
+        /// </summary>
+        /// <param name="userInfo"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
         private async Task<UserToken> ConstruirToken(UserInfo userInfo)
         {
             var identityUser = await _userManager.FindByEmailAsync(userInfo.Email);
@@ -167,6 +186,12 @@ namespace ServiClose.Controllers
 
         }
 
+        
+        /// <summary>
+        /// Obtiene la lista de usuarios registrados en el sistema.
+        /// Requiere que el usuario esté autenticado con un token válido y tenga el rol "Admin".
+        /// </summary>
+        /// <returns></returns>
         [HttpGet("Usuarios")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
         public async Task<ActionResult<List<UsuarioDTO>>> Get()
@@ -180,6 +205,10 @@ namespace ServiClose.Controllers
             }).ToListAsync();
         }
 
+        /// <summary>
+        /// Obtiene la lista de roles registrados en el sistema.
+        /// </summary>
+        /// <returns></returns>
         [HttpGet("Roles")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
         public async Task<ActionResult<List<string>>> GetRoles()
@@ -191,6 +220,12 @@ namespace ServiClose.Controllers
             return roles;
         }
 
+        
+        /// <summary>
+        /// Asigna un rol a un usuario existente. Requiere que el usuario esté autenticado con un token válido y tenga el rol "Admin".
+        /// </summary>
+        /// <param name="editarRolDTO"></param>
+        /// <returns></returns>
         [HttpPost("AsignarRol")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
         public async Task<ActionResult> AsignarRol(EditarRolDTO editarRolDTO)
@@ -219,7 +254,12 @@ namespace ServiClose.Controllers
 
             return NoContent();
         }
-
+        
+        /// <summary>
+        /// Remueve un rol de un usuario existente. Requiere que el usuario esté autenticado con un token válido y tenga el rol "Admin".
+        /// </summary>
+        /// <param name="editarRolDTO"></param>
+        /// <returns></returns>
         [HttpPost("RemoveRol")]
         [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
         public async Task<ActionResult> RemoverRol(EditarRolDTO editarRolDTO)

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ServiClose.Entidades;
 
@@ -5,7 +6,7 @@ namespace ServiClose.Data;
 /// <summary>
 /// Representa el contexto de la base de datos para la aplicación ServiClose.
 /// </summary>
-public class ApplicationDbContext : DbContext
+public class ApplicationDbContext : IdentityDbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
     {

@@ -21,6 +21,7 @@ namespace ServiClose.Controllers
     {
         private readonly UserManager<IdentityUser> _userManager;
         private readonly SignInManager<IdentityUser> _signInManager;
+        private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IConfiguration _configuration;
         private readonly ApplicationDbContext context;
 
@@ -28,10 +29,12 @@ namespace ServiClose.Controllers
             UserManager<IdentityUser> userManager,
             SignInManager<IdentityUser> signInManager,
             IConfiguration configuration,
-            ApplicationDbContext context)
+            ApplicationDbContext context,
+            RoleManager<IdentityRole> roleManager)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _roleManager = roleManager;
             _configuration = configuration;
             this.context = context;
         }
@@ -45,11 +48,41 @@ namespace ServiClose.Controllers
         [AllowAnonymous]
         public async Task<ActionResult<UserToken>> CreateUser([FromBody] UserInfo model)
         {
+            var registrationRole = await _roleManager.FindByNameAsync("UsuarioRegistrado");
+            var registrationRoleName = registrationRole?.Name;
+            if (string.IsNullOrWhiteSpace(registrationRoleName))
+            {
+                return Problem(
+                    statusCode: StatusCodes.Status500InternalServerError,
+                    detail: "The 'UsuarioRegistrado' role is not configured in Identity.");
+            }
+
             var user = new IdentityUser { UserName = model.Email, Email = model.Email };
             var result = await _userManager.CreateAsync(user, model.Password);
 
             if (result.Succeeded)
             {
+                var roleResult = await _userManager.AddToRoleAsync(user, registrationRoleName);
+                if (!roleResult.Succeeded)
+                {
+                    var cleanupResult = await _userManager.DeleteAsync(user);
+                    if (!cleanupResult.Succeeded)
+                    {
+                        var roleErrors = string.Join(
+                            "; ",
+                            roleResult.Errors.Select(error => $"{error.Code}: {error.Description}"));
+                        var cleanupErrors = string.Join(
+                            "; ",
+                            cleanupResult.Errors.Select(error => $"{error.Code}: {error.Description}"));
+                        throw new InvalidOperationException(
+                            $"Could not assign the registration role ({roleErrors}) or remove the new user ({cleanupErrors}).");
+                    }
+
+                    return Problem(
+                        statusCode: StatusCodes.Status500InternalServerError,
+                        detail: "Could not assign the registration role to the new user.");
+                }
+
                 return await ConstruirToken(model);
             }
             else
@@ -206,6 +239,30 @@ namespace ServiClose.Controllers
         }
 
         /// <summary>
+        /// Obtiene los detalles de un usuario específico por su ID.
+        /// Requiere que el usuario esté autenticado con un token válido y tenga el rol "Admin".
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        [HttpGet("Usuarios/{id}")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
+        public async Task<ActionResult<UsuarioDetalleDto>> GetUsuarioDetalle(string id)
+        {
+            var user = await context.Users.FindAsync(id);
+            if (user == null)
+            {
+                return NotFound();
+            }
+            var dto = new UsuarioDetalleDto
+            {
+                Id = user.Id,
+                Email = user.Email ?? string.Empty,
+                Rol = (await _userManager.GetRolesAsync(user)).FirstOrDefault() ?? string.Empty
+            };
+            return dto;
+        }
+
+        /// <summary>
         /// Obtiene la lista de roles registrados en el sistema.
         /// </summary>
         /// <returns></returns>
@@ -218,6 +275,35 @@ namespace ServiClose.Controllers
                 .Select(x => x.Name!)
                 .ToListAsync();
             return roles;
+        }
+
+        /// <summary>
+        /// Crea un rol nuevo. Requiere autenticación JWT y el rol "Admin".
+        /// </summary>
+        /// <param name="crearRolDTO">Nombre del rol que se creará.</param>
+        /// <returns>El nombre del rol creado.</returns>
+        [HttpPost("Roles")]
+        [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme, Roles = "Admin")]
+        public async Task<ActionResult> CrearRol([FromBody] CrearRolDTO crearRolDTO)
+        {
+            if (await _roleManager.RoleExistsAsync(crearRolDTO.NombreRol))
+            {
+                return Conflict($"El rol '{crearRolDTO.NombreRol}' ya existe.");
+            }
+
+            var role = new IdentityRole(crearRolDTO.NombreRol);
+            var result = await _roleManager.CreateAsync(role);
+            if (!result.Succeeded)
+            {
+                if (result.Errors.Any(error => error.Code == "DuplicateRoleName"))
+                {
+                    return Conflict(result.Errors);
+                }
+
+                return BadRequest(result.Errors);
+            }
+
+            return StatusCode(StatusCodes.Status201Created, new { crearRolDTO.NombreRol });
         }
 
         

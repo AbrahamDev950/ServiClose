@@ -144,7 +144,21 @@ public class Startup
             {
                 Title = "ServiClose API",
                 Version = "v1",
-                Description = "Gestion de ServiClose."
+                Description = "Gestion de ServiClose. Para probar endpoints protegidos, inicia sesion con la cuenta Admin en /api/cuentas/Login, copia el JWT y pulsa Authorize."
+            });
+
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Description = "Autenticacion JWT Bearer. Pega el token obtenido en /api/cuentas/Login, sin escribir el prefijo 'Bearer '.",
+                Name = "Authorization",
+                In = ParameterLocation.Header,
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT"
+            });
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
             });
 
             var xmlFile = $"{typeof(Startup).Assembly.GetName().Name}.xml";

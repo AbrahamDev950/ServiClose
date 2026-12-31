@@ -113,12 +113,6 @@ function NegociosAdministrar() {
 
     return (
         <>
-            <header className="encabezado">
-                <div className="ancho encabezado-contenido">
-                    <Link to="/" className="marca">ServiClose</Link>
-                    <Link to="/" className="boton-agregar">Volver a explorar</Link>
-                </div>
-            </header>
             <main className="admin-ancho">
                 <div className="admin-titulo">
                     <div>

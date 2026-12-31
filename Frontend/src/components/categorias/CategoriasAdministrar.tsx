@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import {
     actualizarCategoria,
     actualizarEstadoCategoria,
@@ -107,12 +106,6 @@ function CategoriasAdministrar() {
 
     return (
         <>
-            <header className="encabezado">
-                <div className="ancho encabezado-contenido">
-                    <Link to="/" className="marca">ServiClose</Link>
-                    <Link to="/" className="boton-agregar">Volver a explorar</Link>
-                </div>
-            </header>
             <main className="categorias-admin-ancho">
                 <div className="categorias-admin-titulo">
                     <div>

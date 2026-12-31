@@ -74,12 +74,6 @@ function NegocioCrear() {
 
     return (
         <>
-            <header className="encabezado">
-                <div className="ancho encabezado-contenido">
-                    <Link to="/" className="marca">ServiClose</Link>
-                    <Link to="/" className="boton-agregar">Volver a explorar</Link>
-                </div>
-            </header>
             <main className="crear-ancho">
                 <Link to="/" className="crear-volver">← Volver a explorar</Link>
                 <section className="crear-panel">

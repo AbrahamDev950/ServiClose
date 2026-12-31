@@ -42,6 +42,9 @@ El objetivo principal es ofrecer una experiencia cercana, sencilla y adaptable p
 | Archivos | Cloudflare R2 / AWS S3-compatible API |
 | Pruebas | MSTest |
 
+
+
+
 ## Arquitectura
 
 ```text

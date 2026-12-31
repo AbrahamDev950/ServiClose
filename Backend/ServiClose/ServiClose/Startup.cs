@@ -6,6 +6,8 @@ using ServiClose.Mappers;
 using ServiClose.Middleware;
 using ServiClose.Services;
 using Amazon.S3;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using ServiClose.Configuracion;
@@ -27,6 +29,26 @@ public class Startup
 
     public void ConfigureServices(IServiceCollection services)
     {
+        var jwtKey = Configuration["Jwt:Key"];
+        var jwtIssuer = Configuration["Jwt:Issuer"];
+        var jwtAudience = Configuration["Jwt:Audience"];
+
+        if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+        {
+            throw new InvalidOperationException(
+                "Configuration value 'Jwt:Key' is required and must contain at least 32 characters.");
+        }
+
+        if (string.IsNullOrWhiteSpace(jwtIssuer))
+        {
+            throw new InvalidOperationException("Configuration value 'Jwt:Issuer' is required.");
+        }
+
+        if (string.IsNullOrWhiteSpace(jwtAudience))
+        {
+            throw new InvalidOperationException("Configuration value 'Jwt:Audience' is required.");
+        }
+
         services.AddCors(options =>
         {
             options.AddPolicy("FrontendPolicy", policy =>
@@ -66,6 +88,44 @@ public class Startup
             .AddJsonOptions(options =>
                 options.JsonSerializerOptions.UnmappedMemberHandling =
                     JsonUnmappedMemberHandling.Disallow);
+
+        // Autenticacion
+        services.AddIdentity<IdentityUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 6;
+                options.Password.RequireDigit = true;
+                options.Password.RequireLowercase = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequiredUniqueChars = 4;
+                options.Lockout.AllowedForNewUsers = true;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+        services.AddScoped<IdentitySeeder>();
+
+        services.AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer(options =>
+            {
+                options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
+                {
+                    ValidIssuer = jwtIssuer,
+                    ValidAudience = jwtAudience,
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = new Microsoft.IdentityModel.Tokens.SymmetricSecurityKey(
+                        System.Text.Encoding.UTF8.GetBytes(jwtKey)),
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
         services.AddScoped<ImageValidator>();
@@ -117,6 +177,7 @@ public class Startup
 
         app.UseCors("FrontendPolicy");
 
+        app.UseAuthentication();
         app.UseAuthorization();
 
         app.UseEndpoints(endpoints =>

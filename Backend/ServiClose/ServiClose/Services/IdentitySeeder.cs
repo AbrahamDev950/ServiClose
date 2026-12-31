@@ -5,6 +5,7 @@ namespace ServiClose.Services;
 public sealed class IdentitySeeder
 {
     private const string AdminRoleName = "Admin";
+    private const string RegistrationRoleName = "UsuarioRegistrado";
     private readonly RoleManager<IdentityRole> _roleManager;
     private readonly UserManager<IdentityUser> _userManager;
     private readonly IConfiguration _configuration;
@@ -34,12 +35,8 @@ public sealed class IdentitySeeder
             throw new InvalidOperationException("Configuration value 'AdminSeed:Password' is required.");
         }
 
-        if (!await _roleManager.RoleExistsAsync(AdminRoleName))
-        {
-            EnsureSucceeded(
-                await _roleManager.CreateAsync(new IdentityRole(AdminRoleName)),
-                "create the Admin role");
-        }
+        await EnsureRoleExistsAsync(AdminRoleName);
+        await EnsureRoleExistsAsync(RegistrationRoleName);
 
         var admin = await _userManager.FindByEmailAsync(email);
         if (admin is null)
@@ -60,6 +57,16 @@ public sealed class IdentitySeeder
             EnsureSucceeded(
                 await _userManager.AddToRoleAsync(admin, AdminRoleName),
                 "assign the Admin role to the administrator user");
+        }
+    }
+
+    private async Task EnsureRoleExistsAsync(string roleName)
+    {
+        if (!await _roleManager.RoleExistsAsync(roleName))
+        {
+            EnsureSucceeded(
+                await _roleManager.CreateAsync(new IdentityRole(roleName)),
+                $"create the {roleName} role");
         }
     }
 

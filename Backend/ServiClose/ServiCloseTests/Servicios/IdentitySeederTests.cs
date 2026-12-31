@@ -42,9 +42,10 @@ public class IdentitySeederTests
         var admin = await userManager.FindByEmailAsync("admin@example.com");
         Assert.IsNotNull(admin);
         Assert.IsTrue(await roleManager.RoleExistsAsync("Admin"));
+        Assert.IsTrue(await roleManager.RoleExistsAsync("UsuarioRegistrado"));
         Assert.IsTrue(await userManager.IsInRoleAsync(admin, "Admin"));
         Assert.AreEqual(1, await dbContext.Users.CountAsync());
-        Assert.AreEqual(1, await dbContext.Roles.CountAsync());
+        Assert.AreEqual(2, await dbContext.Roles.CountAsync());
         Assert.IsTrue(await userManager.CheckPasswordAsync(admin, "StrongPass123!"));
     }
 }
